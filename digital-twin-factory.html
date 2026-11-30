@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>瓶装饮品智造工厂｜交互课件案例库</title>
+  <link rel="stylesheet" href="site-header.css">
+  <link rel="stylesheet" href="factory-dashboard.css">
+  <script defer src="math-garden-renderer.js"></script>
+  <script defer src="factory-logistics.js"></script>
+  <script defer src="factory-renderer.js"></script>
+  <script defer src="factory-simulation.js"></script>
+  <script defer src="factory-dashboard.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">数字孪生技术 · 智能制造</span>
+    </div>
+  </header>
+  <main id="factory" class="factory-shell">
+    <header class="factory-title">
+      <div>
+        <p class="topic">数字孪生技术 <span>／</span> 教学仿真</p>
+        <h1>瓶装饮品智造工厂</h1>
+      </div>
+      <div class="title-actions">
+        <span id="system-status" class="system-status" role="status" data-state="paused">待开工</span>
+        <button id="fullscreen" type="button" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+          <span>全屏演示</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="workbench" aria-label="工厂互动工作台">
+      <section class="stage" aria-label="三维工厂">
+        <div id="scene" class="scene">
+          <canvas id="factory-scene" tabindex="0" aria-label="三维瓶装饮品工厂，可触控旋转、双指缩放、点选工位"></canvas>
+          <div id="station-markers" class="markers" aria-label="场景中的工位"></div>
+          <div class="scene-top">
+            <div class="view-controls" role="group" aria-label="工厂视角">
+              <button type="button" data-view="overview" aria-pressed="true">全厂</button>
+              <button type="button" data-view="line" aria-pressed="false">生产线</button>
+              <button type="button" data-view="logistics" aria-pressed="false">物流区</button>
+            </div>
+            <span class="scene-name" id="scene-name">全厂总览</span>
+          </div>
+          <div class="camera-tools" role="group" aria-label="镜头控制">
+            <button id="zoom-in" type="button" aria-label="放大">＋</button>
+            <button id="zoom-out" type="button" aria-label="缩小">－</button>
+            <button id="reset-view" type="button" aria-label="复位视角">↺</button>
+          </div>
+          <p id="scene-fallback" hidden>当前设备显示静态总览，仍可操作工单并观察数据。</p>
+          <div class="scene-bottom">
+            <span><i></i> <span id="scene-clock">00:00</span> 仿真时间</span>
+            <span id="gesture-hint">拖动旋转 · 双指或滚轮缩放</span>
+          </div>
+        </div>
+        <nav class="station-path" id="station-path" aria-label="从收货到发运的九个工位"></nav>
+      </section>
+
+      <aside class="console" aria-label="生产控制台">
+        <div class="console-tabs" role="tablist" aria-label="控制台模块">
+          <button id="tab-order" role="tab" aria-selected="true" aria-controls="order-panel" type="button">工单</button>
+          <button id="tab-fault" role="tab" aria-selected="false" aria-controls="fault-panel" type="button" tabindex="-1">排障</button>
+          <button id="tab-trace" role="tab" aria-selected="false" aria-controls="trace-panel" type="button" tabindex="-1">追溯</button>
+        </div>
+        <div class="console-body">
+          <section id="order-panel" role="tabpanel" aria-labelledby="tab-order">
+            <div class="panel-head"><h2>当前工单</h2><span id="lot-id"></span></div>
+            <div class="select-line"><label for="order-size">目标产量</label>
+              <select id="order-size"><option value="1">1 托 · 24 瓶</option><option value="2">2 托 · 48 瓶</option><option value="3">3 托 · 72 瓶</option></select>
+            </div>
+            <p class="pack-rule">6 瓶装 1 箱，4 箱码 1 托。</p>
+            <div class="order-meter"><span id="shipment-text">已发运 0 / 1 托</span><progress id="shipment-meter" value="0" max="1" aria-label="工单发运进度"></progress></div>
+            <div class="panel-buttons">
+              <button id="run" class="button-primary" type="button">开始生产</button>
+              <button id="step" type="button">单步</button>
+            </div>
+            <div class="select-line"><label for="speed">演示速度</label>
+              <select id="speed"><option value="1">1×</option><option value="6" selected>6×</option><option value="15">15×</option></select>
+            </div>
+            <button id="ship" class="ship" type="button" disabled>放行并发运</button>
+            <p id="order-message" class="action-note">开工后可在任一工位查看设备动作。</p>
+            <button id="reset" class="button-quiet" type="button">重置工单</button>
+          </section>
+
+          <section id="fault-panel" role="tabpanel" aria-labelledby="tab-fault" hidden>
+            <div class="panel-head"><h2>停机演练</h2></div>
+            <p class="action-note">运行时模拟一种故障。看在制品停在哪个工位，再恢复生产。</p>
+            <div class="fault-actions">
+              <button type="button" data-fault="cap">模拟封盖卡瓶</button>
+              <button type="button" data-fault="inspect">模拟质检传感器故障</button>
+            </div>
+            <p id="fault-message" class="fault-message" role="status">等待演练</p>
+            <button id="clear" type="button" disabled>解除故障</button>
+            <button id="recover" class="button-primary" type="button" disabled>继续生产</button>
+          </section>
+
+          <section id="trace-panel" role="tabpanel" aria-labelledby="tab-trace" hidden>
+            <div class="panel-head"><h2>批次追溯</h2><button id="export" class="button-quiet" type="button">导出 CSV</button></div>
+            <p id="balance" class="balance"></p>
+            <details id="pallet-trace" hidden>
+              <summary id="pallet-summary">托盘来源</summary>
+              <div id="pallet-records"></div>
+            </details>
+            <form id="batch-check" class="batch-check" hidden>
+              <label for="batch-answer">本单已结束。上料数与发出瓶数的差额去了哪里？</label>
+              <select id="batch-answer" required>
+                <option value="">根据记录选择</option>
+                <option value="reject">质检剔除，留有记录</option>
+                <option value="warehouse">仍在仓库等放行</option>
+                <option value="dispatch">漏登记，已随货发出</option>
+              </select>
+              <button type="submit">核对本批次</button>
+              <p id="batch-feedback" class="action-note" role="status"></p>
+            </form>
+            <p class="trace-hint">点一条记录可定位到对应工位。</p>
+            <ol id="events" class="events" aria-label="最近的批次事件"></ol>
+          </section>
+        </div>
+        <section class="station-detail" aria-labelledby="station-title">
+          <div class="panel-head"><h2 id="station-title">收货备料</h2><span class="station-state" id="station-state">待机</span></div>
+          <p id="station-description"></p>
+          <output id="station-count" aria-label="该工位累计处理量"></output>
+        </section>
+      </aside>
+    </section>
+
+    <section class="metrics" aria-label="本批次生产数据">
+      <div><span>已上料</span><output id="kpi-admitted">0 <small>瓶</small></output></div>
+      <div><span>质检通过</span><output id="kpi-good">0 <small>瓶</small></output></div>
+      <div class="metric-reject"><span>质检剔除</span><output id="kpi-rejected">0 <small>瓶</small></output></div>
+      <div><span>已装箱</span><output id="kpi-cartons">0 <small>箱</small></output></div>
+      <div><span>当前在库</span><output id="kpi-stored">0 <small>托</small></output></div>
+      <div class="metric-shipped"><span>已发运</span><output id="kpi-shipped">0 <small>托</small></output></div>
+    </section>
+
+    <footer class="factory-foot">
+      <span>制作者：南宁师范大学 杨上影</span>
+      <div>设备和批次数据由仿真生成。真实产线的数字孪生还需与实体设备的数据同步。<a href="https://www.krones.com/en/products/filling-and-packing-technology/" target="_blank" rel="noopener">饮品产线参考</a><a href="https://www.nist.gov/programs-projects/digital-twins-advanced-manufacturing" target="_blank" rel="noopener">数字孪生资料</a></div>
+    </footer>
+  </main>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

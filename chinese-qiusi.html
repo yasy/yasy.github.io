@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>天净沙·秋思｜桥边有人家，游子为何还断肠？</title>
+  <link rel="stylesheet" href="site-header.css">
+  <style>
+    :root {
+      --font: "Microsoft YaHei", sans-serif;
+      --paper: #f4efe4;
+      --card: #fdfaf2;
+      --ink: #233932;
+      --muted: #526058;
+      --rule: #d9cfbe;
+      --green: #25483d;
+      --warm: #ede3d2;
+      --umber: #804a29;
+      color: var(--ink);
+      background: var(--paper);
+      font: 15px/1.56 var(--font);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: auto; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #216a56; outline-offset: 3px; }
+    a { color: var(--green); text-underline-offset: .2em; }
+    a:hover { color: var(--umber); }
+    button, textarea, select, input { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    p, blockquote, h1, h2, h3, dl, dd { margin: 0; }
+    h1, h2, h3 { line-height: 1.28; }
+    .shell { width: min(calc(100% - 2rem), 74rem); margin-inline: auto; }
+    .page-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .35rem .85rem; }
+    .intro { padding-block: .58rem .29rem; }
+    .intro h1 { font-size: clamp(1.42rem, 3.4vw, 2.7rem); letter-spacing: -.035em; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      padding: .18rem 0 .3rem;
+      margin-bottom: .65rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .steps { flex: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem; }
+    .steps li { padding: .48rem .25rem; border-bottom: 3px solid transparent; font-size: .85rem; color: var(--muted); text-align: center; white-space: nowrap; }
+    .steps [aria-current="step"] { color: var(--green); border-color: var(--green); font-weight: 700; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(14.3rem, 30vw, 22rem); align-items: start; gap: .65rem; }
+    .visual, .workbench { background: var(--card); border: 1px solid var(--rule); border-radius: .85rem; padding: .68rem; min-width: 0; }
+    .visual-head { display: flex; justify-content: space-between; gap: .25rem .5rem; flex-wrap: wrap; align-items: center; margin-bottom: .42rem; }
+    .scene-controls { display: flex; flex-wrap: wrap; gap: .28rem; }
+    .scene-controls .action { padding-inline: .52rem; }
+    .scene-hint { margin-top: .29rem; }
+    h2 { font-size: 1.17rem; }
+    h3 { font-size: 1.02rem; }
+    .small { font-size: .82rem; color: var(--muted); }
+    .panorama {
+      width: 100%;
+      aspect-ratio: 1902 / 827;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border: 1px solid #c1b8a5;
+      border-radius: .6rem;
+      background: radial-gradient(ellipse at 17% 105%, #35483b 0 14%, transparent 39%),
+        radial-gradient(ellipse at 64% 119%, #6d7f6f 2% 15%, transparent 48%),
+        radial-gradient(ellipse at 83% 22%, #eecc93 0 3%, transparent 28%), linear-gradient(#f3e7cd, #c3b79e 62%, #a39b78);
+    }
+    .art { width: 100%; height: 100%; display: block; object-fit: cover; position: absolute; inset: 0; z-index: 0; }
+    .panorama[data-mode="3d"] { aspect-ratio: 16 / 9; min-height: 16.5rem; }
+    .scene-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    .scene-canvas:active { cursor: grabbing; }
+    .scene-canvas:focus-visible { outline-offset: -4px; }
+    .panorama::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0;
+      background: radial-gradient(ellipse 45% 57% at var(--focus-x, 50%) var(--focus-y, 50%), transparent 0 44%, rgb(30 38 30 / .46) 100%);
+      transition: opacity 200ms ease;
+      pointer-events: none;
+    }
+    .panorama[data-mode="image"][data-scene]::after { opacity: 1; }
+    .hotspot {
+      min-height: 44px;
+      min-width: 44px;
+      position: absolute;
+      z-index: 2;
+      transform: translate(-50%, -96%);
+      padding: .18rem .46rem;
+      border-radius: 6px;
+      border: 1px solid #fff5dc;
+      background: #263d32ee;
+      color: #fff8df;
+      white-space: nowrap;
+      font-size: .79rem;
+      box-shadow: 0 2px 7px #34302355;
+    }
+    .hotspot::after {
+      content: "";
+      position: absolute;
+      left: calc(50% - 4px);
+      bottom: -6px;
+      width: 8px;
+      height: 8px;
+      background: inherit;
+      border-right: 1px solid #fff5dc;
+      border-bottom: 1px solid #fff5dc;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .hotspot[aria-pressed="true"] { color: #3b2b1d; background: #fff1d2; border-color: #cf9f63; outline: 2px solid #fff4d3; outline-offset: 3px; }
+    .hotspot[data-place="tree"] { left: 12%; top: 38%; }
+    .hotspot[data-place="home"] { left: 49%; top: 60%; }
+    .hotspot[data-place="road"] { left: 84%; top: 56%; }
+    .excerpt, .poem, .observation { margin-top: .55rem; }
+    .excerpt { padding: .6rem .72rem; border-left: 3px solid #98643c; background: #efe5d2; border-radius: .15rem; }
+    .line-quote { color: var(--green); font-size: 1.11rem; font-weight: 700; letter-spacing: .055em; }
+    .poem { border-bottom: 1px solid var(--rule); padding-bottom: .5rem; }
+    .poem-lines { margin-top: .2rem; }
+    .phrase { padding: .2rem .23rem; min-height: 34px; border: 1px solid transparent; border-radius: .33rem; background: transparent; color: inherit; text-align: left; }
+    .phrase:hover, .phrase[aria-pressed="true"] { background: #e8ddc6; border-color: #cab490; }
+    .last-line { padding: .12rem .24rem; }
+    .observation { font-size: .88rem; min-height: 2.75em; }
+    .observation-text { margin-top: .17rem; color: var(--muted); }
+    .scene-next { display: none; }
+    .task { display: grid; align-content: start; gap: .48rem; }
+    .task > p { font-size: .9rem; }
+    .task h2:focus { outline: none; }
+    .prompt, .hint { color: var(--muted); }
+    .action {
+      min-height: 44px;
+      border: 1px solid #bbaa95;
+      border-radius: .45rem;
+      padding: .34rem .7rem;
+      color: var(--green);
+      background: var(--card);
+      font-size: .86rem;
+      font-weight: 700;
+    }
+    .action:not(:disabled):hover { background: var(--warm); }
+    .primary { color: #fffdf3; background: var(--green); border-color: var(--green); }
+    .primary:not(:disabled):hover { background: #18372e; }
+    .action:disabled { color: #625b50; background: #ebe4d8; border-color: #ddd0c0; cursor: default; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: .36rem; }
+    .fields { display: grid; gap: .46rem; }
+    label.field { display: grid; gap: .22rem; font-size: .87rem; font-weight: 700; }
+    textarea, select {
+      width: 100%; min-width: 0; min-height: 44px;
+      color: var(--ink); background: #fffdf8;
+      padding: .42rem .52rem; border: 1px solid #918777; border-radius: .4rem;
+      font-weight: 400; font-size: .91rem;
+    }
+    textarea { resize: vertical; }
+    textarea::placeholder { color: #65665e; }
+    fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    legend { padding: 0; margin-bottom: .27rem; font-size: .86rem; font-weight: 700; }
+    .choices { display: flex; flex-wrap: wrap; gap: .32rem; }
+    .choices.stacked { display: grid; }
+    .choice { min-height: 44px; display: flex; align-items: center; gap: .32rem; padding: .24rem .41rem; border: 1px solid var(--rule); border-radius: .35rem; font-size: .84rem; cursor: pointer; background: #fffdf8; }
+    .choice:has(input:checked) { border-color: #3f6455; background: #e4e9df; }
+    .choice input { accent-color: var(--green); margin: 0; width: 1rem; height: 1rem; flex: 0 0 auto; }
+    .variant { display: grid; gap: .28rem; margin-block: .1rem; }
+    .variant div { display: grid; grid-template-columns: 5.2em 1fr; align-items: baseline; padding: .3rem .37rem; background: #f0ece2; border-radius: .34rem; }
+    .variant dt { font-size: .83rem; color: var(--muted); }
+    .variant .exercise { background: #f3e5d4; }
+    .changed { color: var(--umber); font-weight: 700; text-decoration: underline; text-decoration-color: #aa7852; text-underline-offset: .21em; }
+    .feedback { font-size: .86rem; color: #70401f; }
+    .feedback:empty { display: none; }
+    .snapshot, .reading { padding: .55rem .64rem; border-radius: .44rem; border: 1px solid var(--rule); }
+    .snapshot { background: #edf0e6; border-left: 3px solid #4b7863; }
+    .snapshot .row { margin-top: .48rem; }
+    .reading { background: #f0e6d6; }
+    .reading p, .snapshot p { font-size: .86rem; margin-top: .3rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .transfer-quote { padding: .46rem .56rem; font-size: .96rem; color: var(--green); background: #eee8d9; border-left: 3px solid #8b795d; }
+    .page-foot { padding-block: .8rem 1.1rem; color: var(--muted); font-size: .79rem; }
+    .source-links { display: flex; gap: .4rem .75rem; flex-wrap: wrap; }
+    .fullscreen-mode { padding: .3rem clamp(.6rem, 1.8vw, 1.4rem) 1rem; overflow: auto; background: var(--paper); overscroll-behavior: contain; }
+    .fullscreen-mode .toolbar { position: sticky; top: 0; z-index: 5; background: var(--paper); }
+    .fullscreen-mode .layout { grid-template-columns: minmax(0, 1fr) clamp(14.3rem, 28vw, 26rem); max-width: 105rem; margin-inline: auto; }
+    .fullscreen-mode .panorama[data-mode="3d"] { max-height: min(60vh, 49rem); }
+    .fullscreen-mode .hotspot, .fullscreen-mode .phrase { min-height: 44px; }
+    .fullscreen-mode .small { font-size: .9rem; }
+    .fullscreen-fallback { position: fixed; inset: 0; z-index: 20; }
+    body.fallback-open { overflow: hidden; }
+    @media (max-width: 620px) {
+      .shell { width: calc(100% - 1rem); }
+      .layout, .fullscreen-mode .layout { grid-template-columns: 1fr; }
+      .intro { padding-block: .56rem .28rem; }
+      .steps li { font-size: .73rem; padding-inline: .1rem; }
+      .action { padding-inline: .52rem; }
+      .toolbar { position: sticky; top: 0; z-index: 5; background: var(--paper); }
+      .workbench { scroll-margin-top: 3.9rem; }
+      .scene-next { display: inline-flex; align-items: center; min-height: 44px; }
+    }
+    @media (pointer: coarse) { .phrase { min-height: 44px; } }
+    @media (prefers-reduced-motion: reduce) { .panorama::after { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">统编语文七上 · 第4课《古代诗歌四首》</span>
+    </div>
+  </header>
+  <main class="shell">
+    <header class="intro">
+      <h1>桥边有人家，游子为何还断肠？</h1>
+    </header>
+    <div id="lesson" aria-label="天净沙·秋思互动课件">
+      <div class="toolbar">
+        <ol class="steps" aria-label="学习进度">
+          <li aria-current="step">先猜想</li><li>看景换词</li><li>写证据</li><li>迁移</li>
+        </ol>
+        <button id="fullscreen-toggle" type="button" class="action" aria-pressed="false">全屏演示</button>
+      </div>
+
+      <div class="layout">
+        <section class="visual" aria-labelledby="visual-title">
+          <div class="visual-head">
+            <h2 id="visual-title">《天净沙·秋思》</h2>
+            <div id="scene-controls" class="scene-controls" hidden>
+              <button id="scene-mode" type="button" class="action" aria-controls="panorama">看平面插图</button>
+              <button id="reset-view" type="button" class="action" aria-controls="panorama">复位视角</button>
+            </div>
+          </div>
+          <div id="panorama" class="panorama" data-mode="image">
+            <img id="landscape" class="art" src="qiusi-landscape.png" alt="秋日黄昏，左侧是老树与乌鸦，中间溪流越过小桥，岸边有人家，右侧古道上有游子和马。">
+            <canvas id="autumn-scene" class="scene-canvas" tabindex="0" aria-label="可旋转的秋景模型。老树在左，小桥和人家在中间，古道与旅人在右。" aria-describedby="scene-hint" hidden></canvas>
+            <div id="hotspots" hidden>
+              <button class="hotspot" type="button" data-place="tree" aria-label="看枯藤老树昏鸦" aria-controls="observation" aria-pressed="false">老树</button>
+              <button class="hotspot" type="button" data-place="home" aria-label="看小桥流水人家" aria-controls="observation" aria-pressed="false">小桥</button>
+              <button class="hotspot" type="button" data-place="road" aria-label="看古道西风瘦马" aria-controls="observation" aria-pressed="false">古道</button>
+            </div>
+          </div>
+          <p id="scene-hint" class="scene-hint small" hidden>拖动转动，双指缩放。也可聚焦画面后按方向键。</p>
+          <blockquote id="excerpt" class="excerpt"><p class="line-quote">小桥流水人家</p></blockquote>
+          <blockquote id="original-poem" class="poem" cite="https://www.pep.com.cn/xw/zt/hd/ywsd/sfsd/7s/201806/t20180629_1926017.shtml" hidden>
+            <p class="small">原曲 · 马致远</p>
+            <div class="poem-lines line-quote">
+              <button type="button" class="phrase" data-place="tree" aria-controls="observation" aria-pressed="false">枯藤老树昏鸦，</button>
+              <button type="button" class="phrase" data-place="home" aria-controls="observation" aria-pressed="false">小桥流水人家，</button>
+              <button type="button" class="phrase" data-place="road" aria-controls="observation" aria-pressed="false">古道西风瘦马。</button>
+              <p class="last-line">夕阳西下，<span>断肠人在天涯。</span></p>
+            </div>
+          </blockquote>
+          <div id="observation" class="observation" aria-live="polite" hidden>
+            <p id="observation-title" class="line-quote" hidden></p>
+              <p id="observation-text" class="observation-text">点老树、小桥或古道，也可以点原句。场景和插图帮助想象，引用时以原曲为准。</p>
+            <a id="to-comparison" class="scene-next" href="#workbench" hidden>去比较原句和改句 ↓</a>
+          </div>
+        </section>
+
+        <section id="workbench" class="workbench" aria-label="学习任务" tabindex="-1">
+          <form id="prediction-form" class="task" data-phase="0">
+            <h2 tabindex="-1">先写下你的猜想</h2>
+            <p class="prompt">桥边明明有人家，游子为什么可能反而更难过？</p>
+            <label class="field" for="prediction-text">我的猜想</label>
+            <textarea id="prediction-text" rows="2" maxlength="180" required placeholder="可以从“我猜……”写起，也可以先写“我还不能确定”。"></textarea>
+            <div class="row"><button id="commit-prediction" type="submit" class="action primary">记下猜想，读原曲</button></div>
+          </form>
+
+          <form id="compare-form" class="task" data-phase="1" hidden>
+            <h2 tabindex="-1">看景，再换一个词</h2>
+            <p id="visit-progress" class="prompt" role="status">先点一处景物，看看原曲写下了什么。</p>
+            <div id="comparison" class="fields" hidden>
+              <dl class="variant">
+                <div><dt>原句</dt><dd>小桥流水<span class="changed">人家</span></dd></div>
+                <div class="exercise"><dt>教学改句</dt><dd>小桥流水<span class="changed">空亭</span></dd></div>
+              </dl>
+              <fieldset>
+                <legend>两句字面上只换了哪一处？</legend>
+                <div class="choices">
+                  <label class="choice"><input name="substitute" value="bridge" type="radio" required>小桥</label>
+                  <label class="choice"><input name="substitute" value="water" type="radio">流水</label>
+                  <label class="choice"><input name="substitute" value="home" type="radio">人家换成空亭</label>
+                </div>
+              </fieldset>
+              <div class="row"><button id="check-substitution" type="submit" class="action">核对换词</button></div>
+              <p id="compare-feedback" class="feedback" role="status"></p>
+              <button id="to-evidence" type="button" class="action primary" hidden>写我的证据</button>
+            </div>
+          </form>
+
+          <div id="evidence-phase" class="task" data-phase="2" hidden>
+            <h2 tabindex="-1">写一张证据卡</h2>
+            <p class="prompt">找一句写景和一句写游子处境的原文，再说说它们放在一起，为什么会让你这样理解。</p>
+            <form id="evidence-form" class="fields">
+              <label class="field">写景的词句
+                <select id="scene-evidence" required>
+                  <option value="">请选择一句</option><option>枯藤老树昏鸦，</option><option>小桥流水人家，</option><option>古道西风瘦马。</option><option>夕阳西下，</option>
+                </select>
+              </label>
+              <label class="field">写游子处境的词句
+                <select id="traveler-evidence" required>
+                  <option value="">请选择一处</option><option>古道西风瘦马。</option><option>断肠人在天涯。</option>
+                </select>
+              </label>
+              <label class="field">我怎样把景和人联系起来
+                <textarea id="explanation" rows="2" maxlength="360" required placeholder="说说哪一个词让你想到什么，再联系游子当时的处境。"></textarea>
+              </label>
+              <p id="evidence-feedback" class="feedback" role="status"></p>
+              <div class="row"><button id="make-card" type="submit" class="action primary">生成证据卡</button><button id="back-to-scene" type="button" class="action">再看景物</button></div>
+            </form>
+            <div id="evidence-output" class="fields" hidden>
+              <section class="snapshot" aria-labelledby="card-title">
+                <h3 id="card-title" tabindex="-1">我的证据卡</h3>
+                <p id="card-prediction"></p><p id="card-scene"></p><p id="card-traveler"></p><p id="card-explanation"></p>
+                <div class="row"><button id="save-card" class="action" type="button">保存证据卡</button></div>
+              </section>
+              <section class="reading" aria-labelledby="sample-title">
+                <h3 id="sample-title">一种读法</h3>
+                <p>“小桥流水人家”让人想到有人居住、可以安顿的地方，“断肠人在天涯”写游子在远方。把两句连起来读，眼前的人家可能使游子更想念自己的家。</p>
+                <p>和同伴交换证据卡，问对方哪一个词最能支持这段解释，再看理由里有没有写进原曲没说过的情节。</p>
+              </section>
+              <button type="button" id="to-transfer" class="action primary">做一题迁移</button>
+            </div>
+          </div>
+
+          <div id="transfer-phase" class="task" data-phase="3" hidden>
+            <h2 tabindex="-1">换一首诗，试着找证据</h2>
+            <blockquote class="transfer-quote" cite="https://www.pep.com.cn/rjdt/mtbd/202307/t20230718_1984406.shtml">
+              <p class="small">王湾《次北固山下》节选</p>
+              <p>海日生残夜，江春入旧年。<br>乡书何处达？归雁洛阳边。</p>
+            </blockquote>
+            <form id="transfer-form" class="fields">
+              <fieldset>
+                <legend>哪一联更直接支持诗人的思乡之情？</legend>
+                <div class="choices stacked">
+                  <label class="choice"><input name="transfer" value="spring" type="radio" required>海日生残夜，江春入旧年。</label>
+                  <label class="choice"><input name="transfer" value="letter" type="radio">乡书何处达？归雁洛阳边。</label>
+                </div>
+              </fieldset>
+              <label class="field">理由
+                <textarea id="transfer-explanation" rows="2" maxlength="260" required placeholder="可以指出一个字词，也可以说明为什么有春景仍可能思乡。"></textarea>
+              </label>
+              <div class="row"><button id="check-transfer" type="submit" class="action primary">对照提示</button><button id="back-to-card" type="button" class="action">返回证据卡</button></div>
+              <p id="transfer-feedback" class="feedback" role="status"></p>
+            </form>
+            <div class="row"><button id="restart" class="action" type="button">重新开始</button></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="page-foot">
+      <span>制作者：南宁师范大学 杨上影</span>
+      <div class="source-links"><a href="https://www.pep.com.cn/products/jc/czjks/201802/t20180209_1922672.shtml" target="_blank" rel="noopener">人教社七年级上册目录</a><a href="https://www.pep.com.cn/xw/zt/hd/ywsd/sfsd/7s/201806/t20180629_1926017.shtml" target="_blank" rel="noopener">原曲出处</a><a href="https://www.pep.com.cn/rjdt/mtbd/202307/t20230718_1984406.shtml" target="_blank" rel="noopener">迁移诗句出处</a></div>
+    </footer>
+  </main>
+
+  <script src="math-garden-renderer.js"></script>
+  <script src="qiusi-scene.js"></script>
+  <script>
+    'use strict';
+
+    const byId = (id) => document.getElementById(id);
+    const spots = [...document.querySelectorAll('[data-place]')];
+    const panes = [...document.querySelectorAll('[data-phase]')];
+    const steps = [...document.querySelectorAll('.steps li')];
+    const places = {
+      tree: { x: '12%', y: '38%', phrase: '枯藤老树昏鸦，', note: '原曲让枯藤、老树和黄昏的鸦同在一处。读到“昏鸦”，你会想到将要归栖的鸟吗？曲中没有明说它们飞向哪里。' },
+      home: { x: '49%', y: '60%', phrase: '小桥流水人家，', note: '“人家”让人想到有人居住、有处可归。插图有屋舍和窗格，原曲只写了“人家”。试着把它和“天涯”放在一起读。' },
+      road: { x: '84%', y: '56%', phrase: '古道西风瘦马。', note: '“西风”和“瘦马”可以让人联想到行路的风寒与疲惫。到结尾才读到“断肠人在天涯”。看看哪一个词更能支持你的解释。' }
+    };
+    const state = { prediction: '', explored: new Set(), checkedSubstitution: false };
+    const panorama = byId('panorama');
+    const canvas = byId('autumn-scene');
+    const landscape = byId('landscape');
+    const sceneControls = byId('scene-controls');
+    const sceneMode = byId('scene-mode');
+    const resetView = byId('reset-view');
+    const sceneSpots = [...byId('hotspots').querySelectorAll('button')];
+    const observationIntro = '点老树、小桥或古道，也可以点原句。场景和插图帮助想象，引用时以原曲为准。';
+    let scene;
+    let sceneReady = false;
+    let projectedSpots;
+
+    function layoutHotspots() {
+      const is3D = panorama.dataset.mode === '3d' && projectedSpots;
+      sceneSpots.forEach((button) => {
+        const key = button.dataset.place;
+        const point = is3D && projectedSpots[key];
+        if (point && Number.isFinite(point.x) && Number.isFinite(point.y)) {
+          button.style.left = `clamp(25px, ${point.x * 100}%, 100% - 25px)`;
+          button.style.top = `clamp(49px, ${point.y * 100}%, 100% - 8px)`;
+        } else {
+          button.style.left = places[key].x;
+          button.style.top = places[key].y;
+        }
+      });
+    }
+
+    function setSceneMode(show3D) {
+      panorama.dataset.mode = show3D ? '3d' : 'image';
+      canvas.hidden = !show3D;
+      landscape.hidden = show3D || (landscape.complete && !landscape.naturalWidth);
+      resetView.hidden = !show3D;
+      byId('scene-hint').hidden = !show3D;
+      sceneMode.textContent = show3D ? '看平面插图' : '回到三维';
+      layoutHotspots();
+    }
+
+    if (typeof window.createQiusiScene === 'function') {
+      try {
+        setSceneMode(true);
+        scene = window.createQiusiScene(canvas, (positions) => {
+          projectedSpots = positions;
+          layoutHotspots();
+        });
+        sceneReady = Boolean(scene);
+      } catch {
+        sceneReady = false;
+      }
+    }
+    sceneControls.hidden = !sceneReady;
+    if (!sceneReady) setSceneMode(false);
+
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      setSceneMode(false);
+      sceneControls.hidden = true;
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      if (!sceneReady) return;
+      sceneControls.hidden = false;
+      setSceneMode(true);
+    });
+    sceneMode.addEventListener('click', () => setSceneMode(panorama.dataset.mode !== '3d'));
+    resetView.addEventListener('click', () => scene?.resetView());
+
+    function showPhase(index) {
+      panes.forEach((panel, current) => { panel.hidden = current !== index; });
+      steps.forEach((step, current) => {
+        if (current === index) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      });
+      byId('to-comparison').hidden = index !== 1 || !state.explored.size;
+      const readingOnNarrowScreen = index === 1 && !state.explored.size && matchMedia('(max-width: 620px)').matches;
+      const target = readingOnNarrowScreen ? byId('hotspots').querySelector('button') : panes[index].querySelector('h2');
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest' });
+    }
+
+    function showScene(key) {
+      const place = places[key];
+      state.explored.add(key);
+      panorama.dataset.scene = key;
+      scene?.setSelection(key);
+      panorama.style.setProperty('--focus-x', place.x);
+      panorama.style.setProperty('--focus-y', place.y);
+      spots.forEach((spot) => spot.setAttribute('aria-pressed', String(spot.dataset.place === key)));
+      byId('observation-title').hidden = false;
+      byId('observation-title').textContent = place.phrase;
+      byId('observation-text').textContent = place.note;
+      byId('visit-progress').textContent = `已看 ${state.explored.size} 处景物。读一读下面两句，只看字面上改了什么。`;
+      byId('comparison').hidden = false;
+      byId('to-comparison').hidden = panes[1].hidden;
+    }
+
+    const concealMissingArtwork = () => { landscape.hidden = true; };
+    landscape.addEventListener('error', concealMissingArtwork);
+    if (landscape.complete && landscape.naturalWidth === 0) concealMissingArtwork();
+
+    spots.forEach((spot) => spot.addEventListener('click', () => showScene(spot.dataset.place)));
+    byId('prediction-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = byId('prediction-text');
+      const guess = input.value.trim();
+      if (!guess) {
+        input.setCustomValidity('请写一句猜想，或者写“我还不能确定”。');
+        input.reportValidity();
+        return;
+      }
+      state.prediction = guess;
+      byId('excerpt').hidden = true;
+      byId('hotspots').hidden = false;
+      byId('original-poem').hidden = false;
+      byId('observation').hidden = false;
+      showPhase(1);
+    });
+    byId('prediction-text').addEventListener('input', (event) => event.target.setCustomValidity(''));
+
+    byId('compare-form').addEventListener('change', () => {
+      state.checkedSubstitution = false;
+      byId('compare-feedback').textContent = '';
+      byId('to-evidence').hidden = true;
+    });
+    byId('compare-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!state.explored.size) return;
+      const check = new FormData(event.currentTarget).get('substitute');
+      state.checkedSubstitution = check === 'home';
+      byId('to-evidence').hidden = !state.checkedSubstitution;
+      byId('compare-feedback').textContent = state.checkedSubstitution
+        ? '只把“人家”换成了“空亭”。小桥和流水仍在，游子的处境也没改。哪一句更容易让你想到“有处可归”？和同桌说说。'
+        : '对照前四个字。两句都有“小桥流水”，变化发生在后两个字。';
+    });
+
+    byId('to-evidence').addEventListener('click', () => { if (state.checkedSubstitution) showPhase(2); });
+    byId('back-to-scene').addEventListener('click', () => showPhase(1));
+    byId('evidence-form').addEventListener('input', () => {
+      byId('evidence-feedback').textContent = '';
+      byId('evidence-output').hidden = true;
+    });
+    byId('evidence-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const scenery = byId('scene-evidence').value;
+      const traveler = byId('traveler-evidence').value;
+      const explanation = byId('explanation').value.trim();
+      if (!scenery || !traveler || !explanation || scenery === traveler) {
+        byId('evidence-feedback').textContent = scenery && traveler && scenery === traveler
+          ? '请换一条不同的原句，分别写景与游子的处境。'
+          : '请选全两处原文，并写一句它们的联系。';
+        return;
+      }
+      byId('card-prediction').textContent = `我的初猜　${state.prediction}`;
+      byId('card-scene').textContent = `景物原文　${scenery}`;
+      byId('card-traveler').textContent = `处境原文　${traveler}`;
+      byId('card-explanation').textContent = `我的解释　${explanation}`;
+      byId('evidence-output').hidden = false;
+      byId('card-title').focus();
+    });
+    byId('save-card').addEventListener('click', () => {
+      if (byId('evidence-output').hidden) return;
+      const lines = ['《天净沙·秋思》证据卡', '',
+        ...['card-prediction', 'card-scene', 'card-traveler', 'card-explanation'].map(id => byId(id).textContent),
+        '', '原曲：马致远《天净沙·秋思》', byId('original-poem').cite];
+      const url = URL.createObjectURL(new Blob(['\uFEFF', lines.join('\r\n')], { type: 'text/plain;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = '天净沙秋思-证据卡.txt';
+      byId('evidence-output').append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    byId('to-transfer').addEventListener('click', () => showPhase(3));
+    byId('back-to-card').addEventListener('click', () => showPhase(2));
+
+    byId('transfer-form').addEventListener('input', () => { byId('transfer-feedback').textContent = ''; });
+    byId('transfer-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!byId('transfer-explanation').value.trim()) {
+        byId('transfer-feedback').textContent = '请写一句理由，再对照提示。';
+        return;
+      }
+      const choice = new FormData(event.currentTarget).get('transfer');
+      byId('transfer-feedback').textContent = choice === 'letter'
+        ? '这一联有更直接的线索。“乡书”写给家乡的书信，“洛阳”写寄信所向。江上有春意，诗人仍可以思念家乡。对照你的理由，看看抓住了哪个词。'
+        : '这联可以用来谈时节变化。再读“乡书”和“洛阳”，看看哪个词更直接指向诗人惦念的地方。你可以改选，也可以补写一条理由。';
+    });
+
+    byId('restart').addEventListener('click', () => {
+      document.querySelectorAll('form').forEach((form) => form.reset());
+      state.prediction = '';
+      state.explored.clear();
+      state.checkedSubstitution = false;
+      delete panorama.dataset.scene;
+      scene?.setSelection(null);
+      scene?.resetView();
+      spots.forEach((spot) => spot.setAttribute('aria-pressed', 'false'));
+      for (const id of ['hotspots', 'original-poem', 'observation', 'observation-title', 'comparison', 'to-evidence', 'evidence-output']) byId(id).hidden = true;
+      for (const id of ['compare-feedback', 'evidence-feedback', 'transfer-feedback']) byId(id).textContent = '';
+      byId('visit-progress').textContent = '先点一处景物，看看原曲写下了什么。';
+      byId('observation-text').textContent = observationIntro;
+      byId('excerpt').hidden = false;
+      showPhase(0);
+    });
+
+    const lesson = byId('lesson');
+    const fullscreen = byId('fullscreen-toggle');
+    const pageSurround = document.querySelectorAll('.site-header, .intro, .page-foot');
+    let fallback = false;
+    let switchingFullscreen = false;
+
+    function syncFullscreen() {
+      const active = fallback || document.fullscreenElement === lesson;
+      lesson.classList.toggle('fullscreen-mode', active);
+      lesson.classList.toggle('fullscreen-fallback', fallback);
+      document.body.classList.toggle('fallback-open', fallback);
+      pageSurround.forEach((item) => { item.inert = active; });
+      fullscreen.textContent = active ? '退出全屏' : '全屏演示';
+      fullscreen.setAttribute('aria-pressed', String(active));
+    }
+
+    fullscreen.addEventListener('click', async () => {
+      if (switchingFullscreen) return;
+      if (fallback) {
+        fallback = false;
+        syncFullscreen();
+      } else if (document.fullscreenElement === lesson) {
+        await document.exitFullscreen();
+      } else {
+        switchingFullscreen = true;
+        try {
+          if (!document.fullscreenEnabled || !lesson.requestFullscreen) throw new Error('fullscreen unavailable');
+          await lesson.requestFullscreen();
+        } catch {
+          fallback = true;
+          syncFullscreen();
+        } finally {
+          switchingFullscreen = false;
+        }
+      }
+    });
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !fallback) return;
+      fallback = false;
+      syncFullscreen();
+      fullscreen.focus({ preventScroll: true });
+    });
+  </script>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

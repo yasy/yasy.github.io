@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>声音向前传，空气也一路跑了吗？｜交互课件案例库</title>
+  <link rel="stylesheet" href="site-header.css">
+  <link rel="stylesheet" href="sound-animation.css">
+  <script defer src="sound-wave-model.js"></script>
+  <script defer src="sound-wave-scene.js"></script>
+  <script defer src="sound-animation.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">初中八年级 · 物理</span>
+    </div>
+  </header>
+  <main id="sound-lab">
+    <header class="lab-heading">
+      <div>
+        <p class="course">声音的产生与传播</p>
+        <h1>声音向前传，空气也一路跑了吗？</h1>
+      </div>
+      <button id="fullscreen" type="button" aria-pressed="false">全屏演示</button>
+    </header>
+    <nav class="sequence" aria-label="动画章节">
+      <button type="button" data-stage="0" aria-current="step">先猜</button>
+      <button type="button" data-stage="1">追踪微粒</button>
+      <button type="button" data-stage="2">比较到达</button>
+      <button type="button" data-stage="3">反向检验</button>
+    </nav>
+    <div class="work-area">
+      <section class="animation" aria-label="声波动画与时间轴">
+        <div class="projection">
+          <canvas id="sound-stage" aria-label="扬声器在左，疏密变化向右传播，空气微粒在各自位置附近振动。"></canvas>
+        </div>
+        <div class="transport">
+          <button id="play" class="primary" type="button" aria-pressed="false">播放动画</button>
+          <button id="previous-frame" type="button" aria-label="前一帧">‹</button>
+          <button id="next-frame" type="button" aria-label="后一帧">›</button>
+          <button id="restart" type="button">重播</button>
+          <label class="speed"><span>速度</span><select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label>
+          <button id="show-wave" type="button" aria-pressed="true">显示波前</button>
+          <div class="timeline">
+            <label for="playhead">动画时间</label>
+            <input id="playhead" type="range" min="0" max="12" step="0.1" value="0">
+            <output id="clock" for="playhead" aria-live="off">0.0 / 12.0 秒</output>
+          </div>
+        </div>
+      </section>
+      <section id="task" class="task" aria-labelledby="task-title"></section>
+    </div>
+    <details class="model-note">
+      <summary>模型说明</summary>
+      <p>画面用横向运动的示意点表示空气微粒，放大了位移，并把过程放慢。点阵的疏密用来表示压缩和稀疏。波前通过探测点的时刻为动画时间，不能用它计算真实空气中的声速。</p>
+    </details>
+    <footer class="lab-footer">
+      <span>制作者：南宁师范大学 杨上影</span>
+      <div><a href="https://www.pep.com.cn/products/jc/czjks/201510/t20151026_1250823.shtml" target="_blank" rel="noopener">人教社教材目录</a><a href="https://openstax.org/books/university-physics-volume-1/pages/17-1-sound-waves" target="_blank" rel="noopener">声波模型依据</a></div>
+    </footer>
+  </main>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>植物的蒸腾作用｜交互课件案例库</title>
+  <link rel="stylesheet" href="site-header.css">
+  <link rel="stylesheet" href="chinese-reading.css">
+  <script defer src="biology-transpiration-content.js"></script>
+  <script defer src="chinese-reading.js"></script>
+</head>
+<body data-theme="biology">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">初中七年级下册 · 生物学</span>
+    </div>
+  </header>
+  <main class="reading-shell" id="reading">
+    <header class="reading-head">
+      <div><p id="lesson-name">《植物的蒸腾作用》</p><h1 id="lesson-question">袋子里的水珠是叶片送出来的吗？</h1></div>
+      <button type="button" id="fullscreen" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+        <span>全屏演示</span>
+      </button>
+    </header>
+    <nav id="steps" aria-label="学习步骤"></nav>
+    <div id="workspace" class="workspace">
+      <section class="scene-panel" aria-labelledby="scene-title">
+        <div class="scene-head"><h2 id="scene-title">植物蒸腾观察台</h2><span id="scene-current"></span></div>
+        <canvas id="scene" role="img" aria-label="植物蒸腾观察台示意"></canvas>
+        <div id="scene-note"></div>
+      </section>
+      <section class="study-panel" id="study" aria-labelledby="task-title"></section>
+    </div>
+    <section id="review" class="study-panel review" aria-labelledby="review-title" hidden></section>
+    <footer class="reading-foot">
+      <span>制作者：南宁师范大学 杨上影</span>
+      <span id="sources"></span>
+      <button type="button" id="reset">重新开始</button>
+    </footer>
+    <noscript>请启用 JavaScript 以使用交互课件。</noscript>
+  </main>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>
+

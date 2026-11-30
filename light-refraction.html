@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>光过水面，往哪边偏？｜初中物理</title>
+  <link rel="stylesheet" href="site-header.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172e38;
+      --muted: #4a626b;
+      --line: #c9d8d8;
+      --mint: #107362;
+      --paper: #f4f7f5;
+      --white: #fcfefd;
+      --screen: #102833;
+      --font: "Microsoft YaHei", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.48 var(--font); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .55; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #117b6a; outline-offset: 3px; }
+    a { color: #095b4f; }
+    .shell { width: min(100% - 48px, 1240px); margin: 0 auto; }
+    header { padding: 15px 0 14px; }
+    h1, h2, h3 { margin: 0; line-height: 1.23; font-family: var(--font); }
+    h1 { font-size: clamp(1.8rem, 3.9vw, 3.1rem); font-weight: 800; letter-spacing: -.045em; }
+    h2 { font-size: 1.36rem; }
+    h3 { font-size: 1.05rem; }
+    p { margin: 0; }
+    header p { margin-top: 5px; color: var(--muted); }
+    .lab { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(320px, 1fr); gap: 14px; align-items: stretch; }
+    .figure { display: flex; flex-direction: column; min-width: 0; margin: 0; overflow: hidden; border-radius: 19px; color: #effafa; background: var(--screen); }
+    .figure-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 13px; padding: 8px 13px; border-bottom: 1px solid #36535e; }
+    .figure-head h2 { font-size: 1.05rem; }
+    .figure-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: #d3e6e8; font-size: .85rem; margin-left: auto; }
+    .figure-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .key { display: inline-block; width: 16px; height: 0; border-top: 3px solid #ffce83; }
+    .key.refracted { border-color: #72f1cd; }
+    .key.normal { border-top: 2px dashed #c0d2d9; }
+    .view-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; padding: 6px 12px; border-bottom: 1px solid #36535e; }
+    .view-group, .camera-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .view-button { border: 1px solid #466471; background: #152f3a; color: #e5f2f3; border-radius: 6px; padding: 5px 10px; min-height: 33px; font-size: .86rem; }
+    .view-button:hover { background: #244751; }
+    .view-button[aria-pressed="true"] { background: #d9f0e8; border-color: #d9f0e8; color: #124f45; font-weight: 700; }
+    .view-button:focus-visible { outline-color: #94ead6; }
+    .view-hint { padding: 5px 13px; color: #d6e8ea; font-size: .83rem; border-top: 1px solid #36535e; }
+    .plot { position: relative; flex: 1; min-height: clamp(260px, 26vw, 355px); }
+    .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .plot[data-view="scene"] canvas { cursor: grab; touch-action: pan-y; }
+    .plot[data-view="scene"] canvas:active { cursor: grabbing; }
+    .plot[data-view="scene"] .plot-label { display: none; }
+    .plot-label { position: absolute; z-index: 1; font-size: clamp(.82rem, 1.3vw, 1rem); line-height: 1.35; pointer-events: none; }
+    .air, .water { left: 6%; display: grid; gap: 1px; }
+    .air { top: 12%; }
+    .water { top: 60%; }
+    .medium-name { font: 700 clamp(1rem, 2.2vw, 1.35rem)/1.2 var(--font); }
+    .index { color: #c6dde1; font-variant-numeric: tabular-nums; }
+    .interface { top: calc(50% + 9px); right: 4%; color: #a7e1e6; }
+    .normal-label { top: 7%; left: calc(52% + 9px); color: #d2e2e7; }
+    .meters { display: grid; grid-template-columns: 1fr 1fr 1.35fr; padding: 8px 12px; min-height: 66px; border-top: 1px solid #36535e; }
+    .meter { padding: 0 11px; }
+    .meter + .meter { border-left: 1px solid #36535e; }
+    .meter-label { display: block; color: #bdcfd3; font-size: .88rem; }
+    .meter-val { display: block; font-size: clamp(1.18rem, 2.6vw, 1.85rem); font-family: var(--font); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .meter:first-child .meter-val { color: #ffce83; }
+    .meter:nth-child(2) .meter-val { color: #72f1cd; }
+    .card { padding: 14px 16px; background: var(--white); border: 1px solid var(--line); border-radius: 16px; }
+    .controls { display: flex; flex-direction: column; }
+    .field { margin: 0; padding: 0; border: 0; min-width: 0; }
+    .field legend, .field-title { margin: 0 0 6px; padding: 0; color: var(--ink); font: 700 1rem/1.34 var(--font); }
+    .controls > .field ~ div, .controls > div + .field { border-top: 1px solid #e2eaea; margin-top: 9px; padding-top: 8px; }
+    .direction, .quick, .button-row { display: flex; gap: 7px; flex-wrap: wrap; }
+    .direction button { flex: 1 1 0; }
+    .btn, .choice span {
+      display: inline-flex; justify-content: center; align-items: center; gap: 5px;
+      min-height: 38px; padding: 5px 11px; color: var(--ink); font-weight: 600;
+      background: var(--white); border: 1px solid #aac0c2; border-radius: 8px; text-align: center;
+    }
+    .btn:not(:disabled):hover, .choice:hover span { border-color: var(--mint); background: #eaf6f2; }
+    .direction [aria-pressed="true"], .quick [aria-pressed="true"], .choice input:checked + span { background: #d9f0e8; border-color: #147b68; color: #0e554a; }
+    .solid, .solid:not(:disabled):hover { color: #fff; background: #126b5e; border-color: #126b5e; }
+    .solid:not(:disabled):hover { background: #0b554b; }
+    .controls .solid { width: 100%; margin-top: 7px; }
+    .micro { color: var(--muted); font-size: .94rem; }
+    .choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .choice { position: relative; flex: 1 1 auto; cursor: pointer; }
+    .choice input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .choice span { width: 100%; font-size: .88rem; padding-inline: 8px; }
+    .choice input:focus-visible + span { outline: 3px solid #117b6a; outline-offset: 2px; }
+    .prediction-note { padding: 8px 11px; background: #ebf6f2; border-left: 3px solid #168773; border-radius: 4px; font-size: .94rem; }
+    .angle-field .field-title { display: flex; justify-content: space-between; gap: 8px; }
+    input[type="range"] { display: block; width: 100%; height: 29px; margin: 0; accent-color: #138571; cursor: pointer; }
+    input[type="range"]:disabled { cursor: default; }
+    .quick { gap: 6px; margin-top: 4px; }
+    .quick button { flex: 1 1 0; padding-inline: 8px; min-width: 50px; font-size: .94rem; }
+    .announce { min-height: 1.35em; margin-top: 4px; color: #0d6052; font-size: .89rem; }
+    .explain-jump { align-self: start; display: inline-flex; align-items: center; min-height: 36px; margin-top: 3px; padding: 4px 10px; border-radius: 6px; background: #e2f1eb; color: #0b5b4d; font-weight: 700; }
+    #explain-title { scroll-margin-top: 64px; }
+    .study { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(320px, 1fr); gap: 14px; margin: 14px 0 0; align-items: start; scroll-margin-top: 64px; }
+    .study h2 { margin-bottom: 8px; }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 14px; }
+    .card-head h2 { margin: 0; }
+    .card-head + p { margin-top: 8px; }
+    .secondary { padding: 5px 10px; min-height: 40px; font-size: .9rem; }
+    .table-wrap { margin-top: 12px; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+    th { background: #eef4f3; font-weight: 700; }
+    th, td { padding: 8px 7px; border-bottom: 1px solid #dbe5e6; }
+    th:first-child, td:first-child { padding-left: 10px; }
+    tbody .empty { color: var(--muted); text-align: center; padding: 16px 8px; }
+    .result { padding: 11px 0 0; }
+    .result p + p { margin-top: 9px; }
+    .frame { background: #eaf5f1; border-radius: 8px; padding: 10px 12px; color: #154f46; }
+    .ray-evidence { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 8px 0; }
+    .ray-sample { min-width: 0; margin: 0; overflow: hidden; border: 1px solid #c8dddd; border-radius: 8px; background: #f9fcfb; }
+    .ray-sample figcaption { padding: 5px 6px; color: #164f46; font-size: .83rem; font-weight: 700; }
+    .mini-ray-plot {
+      position: relative;
+      height: 87px;
+      overflow: hidden;
+      isolation: isolate;
+      background: linear-gradient(var(--upper, #f6fbfb) 0 50%, var(--lower, #dcefea) 50%);
+      border-block: 1px solid #d8e7e6;
+    }
+    .mini-ray-plot::before, .mini-ray-plot::after { content: ""; position: absolute; pointer-events: none; }
+    .mini-ray-plot::before { inset: 0 50% 0 auto; border-inline-start: 1px dashed #697f83; }
+    .mini-ray-plot::after { top: 50%; inset-inline: 0; border-top: 1px solid #7ca6a1; }
+    .ray-sample .evidence-ray { position: absolute; z-index: 1; top: 50%; left: 50%; height: 3px; width: 37px; color: #177566; background: currentColor; border-radius: 2px; transform-origin: left center; transform: translateY(-50%) rotate(var(--ray-angle)); }
+    .ray-sample .evidence-ray.in { color: #a96c26; }
+    .ray-sample .evidence-ray::after { content: ""; position: absolute; top: -3px; border-block: 4.5px solid transparent; }
+    .ray-sample .evidence-ray.in::after { left: -2px; border-right: 6px solid currentColor; }
+    .ray-sample .evidence-ray.out::after { right: -2px; border-left: 6px solid currentColor; }
+    .ray-sample .diagram-label { position: absolute; z-index: 2; left: 4px; color: #48686a; font-size: .67rem; }
+    .ray-sample .diagram-label.top { top: 3px; }
+    .ray-sample .diagram-label.bottom { bottom: 3px; }
+    .ray-sample .diagram-label.normal { left: auto; right: 4px; top: 3px; }
+    .ray-sample .diagram-reading { margin: 0; padding: 6px; font-size: .78rem; color: #124f46; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .ray-sample .diagram-reading strong { font-size: .93rem; white-space: nowrap; }
+    .challenge { border-top: 1px solid #e2eaea; margin-top: 17px; padding-top: 14px; }
+    .challenge p { margin-top: 7px; }
+    .challenge .button-row { margin-top: 9px; }
+    .explain-choices { display: grid; gap: 6px; margin: 9px 0; }
+    .explain-choices label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr); gap: 7px; align-items: center; }
+    .answer-select { width: 100%; min-height: 38px; padding: 4px 7px; color: var(--ink); background: var(--white); border: 1px solid #aac0c2; border-radius: 6px; }
+    .check-feedback { margin-top: 8px; color: #125a4d; }
+    .check-feedback[data-state="retry"] { color: #7a3f18; }
+    .prediction-review { display: grid; gap: 4px; padding-left: 1.25em; margin: 7px 0 0; }
+    .challenge-form { margin-top: 8px; }
+    .challenge-form label { display: grid; gap: 4px; }
+    .challenge-form button { margin-top: 7px; }
+    .is-fullscreen .answer-select { min-height: 44px; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); margin: 18px 0 0; padding: 12px 0 18px; font-size: .92rem; }
+    footer p + p { margin-top: 4px; }
+    html.interactive-open { overflow: hidden; }
+    .interaction.is-fullscreen {
+      position: fixed; inset: 0; z-index: 10; background: var(--paper); color: var(--ink);
+      width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain;
+      padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+    .fullscreen-bar {
+      display: flex; gap: 8px; align-items: center; justify-content: flex-end;
+      position: sticky; top: 0; z-index: 3;
+      background: var(--paper); padding: max(6px, env(safe-area-inset-top)) 0 6px;
+    }
+    .is-fullscreen button, .is-fullscreen .choice span, .is-fullscreen input[type="range"] { min-height: 44px; }
+    .is-fullscreen .camera-group button[data-turn] { min-width: 44px; }
+    .is-fullscreen .lab { min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px); }
+    .is-fullscreen #enter-fullscreen { display: none; }
+    .is-fullscreen .figure { scroll-margin-top: 60px; }
+    @media (max-width: 950px) {
+      .shell { width: min(100% - 36px, 1240px); }
+      .lab, .study { grid-template-columns: minmax(0, 1fr) minmax(305px, .88fr); gap: 12px; }
+      .card { padding: 15px; }
+      .figure-head { padding-inline: 11px; }
+      .meters { padding-inline: 9px; }
+      .meter { padding-inline: 8px; }
+    }
+    @media (max-width: 720px) {
+      .shell { width: calc(100% - 28px); }
+      header { padding: 13px 0 12px; }
+      .lab, .study { grid-template-columns: minmax(0, 1fr); }
+      .study { margin-top: 12px; }
+      .plot { min-height: clamp(220px, 57vw, 320px); }
+      .meters { min-height: 61px; }
+      .meter-val { font-size: clamp(1.02rem, 5.1vw, 1.52rem); }
+      .meter:last-child .meter-val { font-size: clamp(.96rem, 4.7vw, 1.45rem); }
+      .is-fullscreen .lab { min-height: 0; }
+      .figure-legend { width: 100%; order: 1; margin-left: 0; }
+      #enter-fullscreen { margin-left: auto; }
+    }
+    @media (max-width: 390px) {
+      .figure-legend { gap: 6px 10px; }
+      .choice span { padding-inline: 6px; }
+      th, td { font-size: .94rem; padding-inline: 4px; }
+    }
+    @media (any-pointer: coarse) {
+      .interaction button, .interaction .choice span, .interaction input[type="range"], .interaction .answer-select, .interaction .explain-jump {
+        min-height: 44px;
+      }
+      .interaction button, .interaction .choice span, .interaction .records-jump { touch-action: manipulation; }
+      .camera-group button[data-turn] { min-width: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">初中物理 · 光的折射</span>
+    </div>
+  </header>
+  <main class="shell">
+    <header>
+      <h1>光过水面，往哪边偏？</h1>
+      <p>用同角记录解释折射方向，再用 0° 和一组新数据检验你的解释。</p>
+    </header>
+
+    <div class="interaction" id="interaction">
+    <div class="fullscreen-bar" id="fullscreen-bar" hidden>
+      <button class="btn records-jump" id="jump-records" type="button">查看实验记录</button>
+      <button class="btn solid" id="exit-fullscreen" type="button">退出全屏</button>
+    </div>
+    <div class="lab">
+      <figure class="figure" aria-labelledby="plot-title">
+        <figcaption class="figure-head">
+          <h2 id="plot-title">光路观察窗</h2>
+          <div class="figure-legend" aria-label="图例">
+            <span><i class="key" aria-hidden="true"></i>入射光</span>
+            <span><i class="key refracted" aria-hidden="true"></i>折射光</span>
+            <span><i class="key normal" aria-hidden="true"></i>法线</span>
+          </div>
+          <button class="view-button" type="button" id="enter-fullscreen" aria-controls="interaction">全屏演示</button>
+        </figcaption>
+        <div class="view-tools">
+          <div class="view-group" role="group" aria-label="光路视图">
+            <button class="view-button" type="button" data-view-mode="scene" aria-pressed="true">三维水槽</button>
+            <button class="view-button" type="button" data-view-mode="flat" aria-pressed="false">平面量角</button>
+          </div>
+          <div class="camera-group" id="camera-controls" role="group" aria-label="旋转水槽">
+            <button class="view-button" type="button" data-turn="-1" aria-label="向左旋转" title="向左旋转">↶</button>
+            <button class="view-button" type="button" data-turn="1" aria-label="向右旋转" title="向右旋转">↷</button>
+            <button class="view-button" type="button" id="reset-camera">复位视角</button>
+          </div>
+        </div>
+        <div class="plot" id="plot" data-view="scene">
+          <canvas id="rays" aria-hidden="true"></canvas>
+          <span class="plot-label air"><span class="medium-name">空气</span><span class="index">n = 1.00</span></span>
+          <span class="plot-label water"><span class="medium-name">水</span><span class="index">n = 1.33</span></span>
+          <span class="plot-label normal-label">法线</span>
+          <span class="plot-label interface">水面</span>
+        </div>
+        <p class="view-hint" id="view-hint">横向拖动或用旋转按钮换角度。观察光路剖面，切到平面量角核对角度。</p>
+        <div class="meters">
+          <div class="meter"><span class="meter-label">入射角 i</span><output class="meter-val" id="angle-in" for="incoming-angle">30°</output></div>
+          <div class="meter"><span class="meter-label">折射角 r</span><span class="meter-val" id="angle-out">待验证</span></div>
+          <div class="meter"><span class="meter-label">折射方向</span><span class="meter-val" id="turn">待验证</span></div>
+        </div>
+      </figure>
+
+      <section class="card controls" aria-label="实验控制">
+        <fieldset class="field" id="direction-group">
+          <legend>光从哪里射入？</legend>
+          <div class="direction">
+            <button class="btn" type="button" data-direction="air-water" aria-pressed="true">空气 → 水</button>
+            <button class="btn" type="button" data-direction="water-air" aria-pressed="false">水 → 空气</button>
+          </div>
+        </fieldset>
+
+        <div id="prediction-area">
+          <h2 class="field-title" id="prediction-title">先预测</h2>
+          <p class="micro" id="prediction-question">入射角是 30°。你认为光通过水面后会怎样偏折？</p>
+          <div class="choices" role="radiogroup" aria-labelledby="prediction-title prediction-question">
+            <label class="choice"><input type="radio" name="prediction" value="toward"><span>靠近法线</span></label>
+            <label class="choice"><input type="radio" name="prediction" value="away"><span>远离法线</span></label>
+            <label class="choice"><input type="radio" name="prediction" value="straight"><span>方向不变</span></label>
+          </div>
+          <button class="btn solid" type="button" id="reveal" disabled>验证预测</button>
+        </div>
+        <div id="prediction-done" hidden>
+          <h2 class="field-title">预测结果</h2>
+          <p class="prediction-note" id="prediction-note" role="status"></p>
+        </div>
+
+        <div class="field angle-field">
+          <label class="field-title" for="incoming-angle"><span>调节入射角</span><span id="slider-angle">30°</span></label>
+          <input type="range" id="incoming-angle" min="1" max="45" value="30" step="1" aria-describedby="angle-hint" disabled>
+          <div class="quick" role="group" aria-label="快捷角度">
+            <button class="btn" type="button" data-angle="0" aria-pressed="false" disabled>0°</button>
+            <button class="btn" type="button" data-angle="15" aria-pressed="false" disabled>15°</button>
+            <button class="btn" type="button" data-angle="30" aria-pressed="true" disabled>30°</button>
+            <button class="btn" type="button" data-angle="45" aria-pressed="false" disabled>45°</button>
+          </div>
+          <p class="micro" id="angle-hint">先验证预测。两个角都从法线量起。</p>
+          <button class="btn solid" type="button" id="record" disabled>记录本次</button>
+          <p class="announce" role="status" id="announce"></p>
+          <a class="explain-jump" id="explain-jump" href="#explain-title" hidden>用这组记录解释 ↓</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="study" id="study" tabindex="-1">
+      <section class="card" aria-labelledby="records-title">
+        <div class="card-head">
+          <h2 id="records-title">实验记录</h2>
+          <button class="btn secondary" type="button" id="reset">重新开始</button>
+        </div>
+        <p class="micro">先记录两种方向下的 30° 入射。完成同角对照后，还可以用另一个非零角度复测。只换方向时，两次的入射角要一样。</p>
+        <div class="table-wrap">
+          <table aria-labelledby="records-title">
+            <thead><tr><th scope="col">光的方向</th><th scope="col">入射角</th><th scope="col">折射角</th><th scope="col">折射方向</th></tr></thead>
+            <tbody id="record-rows"><tr><td class="empty" colspan="4">验证预测后，点“记录本次”。</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="explain-title">
+        <h2 id="explain-title">用记录解释</h2>
+        <p id="compare-empty" class="micro">分别记录两种传播方向，且入射角相同、都大于 0°，即可对照读数。</p>
+        <div class="result" id="compare-result" hidden>
+          <p class="frame" id="compare-values"></p>
+          <div class="ray-evidence" id="paired-rays" aria-label="两条已记录的同角光路"></div>
+          <form id="explain-form">
+            <div class="explain-choices">
+              <label>两个角都从哪条线量起？
+                <select class="answer-select" id="angle-reference" required>
+                  <option value="" selected disabled>请选择</option><option value="surface">水面</option><option value="normal">法线</option>
+                </select>
+              </label>
+              <label>空气 → 水，折射角
+                <select class="answer-select" id="explain-forward" required>
+                  <option value="" selected disabled>请选择</option><option value="less">小于入射角</option><option value="equal">等于入射角</option><option value="more">大于入射角</option>
+                </select>
+              </label>
+              <label>水 → 空气，折射角
+                <select class="answer-select" id="explain-reverse" required>
+                  <option value="" selected disabled>请选择</option><option value="less">小于入射角</option><option value="equal">等于入射角</option><option value="more">大于入射角</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn solid" type="submit">核对解释</button>
+            <p class="check-feedback" id="explain-feedback" role="status" tabindex="-1"></p>
+          </form>
+          <div class="challenge" id="prediction-review" hidden>
+            <h3>回看两次预测</h3>
+            <ul class="prediction-review" id="prediction-review-list"></ul>
+            <p class="micro">和同桌说说你保留或修正了什么，指出支持判断的读数。</p>
+          </div>
+        </div>
+      </section>
+      <section class="card" id="boundary-task" aria-labelledby="boundary-title" hidden>
+            <h2 id="boundary-title">垂直射到水面时呢？</h2>
+            <form class="challenge-form" id="zero-form">
+              <label>光沿法线入射，猜猜折射角是多少？
+                <select class="answer-select" id="zero-answer" required>
+                  <option value="" selected disabled>请选择</option><option value="zero">两种方向都是 0°</option><option value="positive">两种方向都大于 0°</option><option value="different">两种方向的结果不同</option>
+                </select>
+              </label>
+              <button class="btn solid" type="submit" id="verify-zero">验证 0°</button>
+            </form>
+            <div id="challenge-action" hidden>
+              <p class="check-feedback" id="zero-result" role="status" tabindex="-1"></p>
+              <div class="ray-evidence" id="zero-rays" aria-label="两种方向的垂直入射光路"></div>
+              <button class="btn secondary" type="button" id="try-zero">到光路看 0°</button>
+            </div>
+      </section>
+      <section class="card" id="transfer-task" aria-labelledby="transfer-title" hidden>
+            <h2 id="transfer-title">换一组读数，还能判断吗？</h2>
+            <p class="frame" id="transfer-records"></p>
+            <form class="challenge-form" id="transfer-form">
+              <label>哪一组是光从水射向空气？
+                <select class="answer-select" id="transfer-answer" required>
+                  <option value="" selected disabled>请选择</option><option value="a">甲，因为折射角更小</option><option value="b">乙，因为折射角更大</option><option value="unknown">没有光路图，无法判断</option>
+                </select>
+              </label>
+              <button class="btn solid" type="submit">核对迁移题</button>
+              <p class="check-feedback" id="transfer-feedback" role="status"></p>
+            </form>
+      </section>
+    </div>
+    </div>
+
+    <footer>
+      <p>模型采用平直水面，空气和水的折射率为近似值。入射角限定为 0° 至 45°，低于本模型水射向空气的临界角。画面只显示入射光和折射光，省略反射光。</p>
+      <p>计算依据为 <a href="https://openstax.org/books/college-physics-2e/pages/25-3-the-law-of-refraction" target="_blank" rel="noopener">OpenStax 折射定律</a>。折射角按模型计算，读数保留一位小数。</p>
+      <p>制作者：南宁师范大学 杨上影</p>
+    </footer>
+  </main>
+
+  <template id="ray-sample-template">
+    <figure class="ray-sample">
+      <figcaption></figcaption>
+      <div class="mini-ray-plot" aria-hidden="true">
+        <span class="diagram-label top">空气</span><span class="diagram-label normal">法线</span><span class="diagram-label bottom">水</span>
+        <i class="evidence-ray in"></i><i class="evidence-ray out"></i>
+      </div>
+      <p class="diagram-reading"></p>
+    </figure>
+  </template>
+
+  <script>
+    const directions = {
+      'air-water': { label: '空气 → 水', start: 1.00, end: 1.33, downward: true },
+      'water-air': { label: '水 → 空气', start: 1.33, end: 1.00, downward: false }
+    };
+    const turnLabels = {
+      toward: '靠近法线',
+      away: '远离法线',
+      straight: '方向不变'
+    };
+    const defaultAngle = 30;
+    const transferIncidence = 37;
+    const toRadians = Math.PI / 180;
+    const canvasFont = '"Microsoft YaHei", sans-serif';
+
+    function refraction(direction, incidence) {
+      // The 45° limit keeps the asin input within its domain for both directions.
+      const sine = direction.start / direction.end * Math.sin(incidence * toRadians);
+      return Math.asin(sine) / toRadians;
+    }
+
+    function bending(incidence, refractionAngle) {
+      if (incidence === refractionAngle) return 'straight';
+      return refractionAngle < incidence ? 'toward' : 'away';
+    }
+
+    function initialTrial() {
+      return { incidence: defaultAngle, prediction: '', revealed: false };
+    }
+
+    const id = (name) => document.getElementById(name);
+    const canvas = id('rays');
+    const context = canvas.getContext('2d');
+    const plot = id('plot');
+    const interaction = id('interaction');
+    const enterFullscreen = id('enter-fullscreen');
+    const exitFullscreen = id('exit-fullscreen');
+    const outsideInteraction = [...document.querySelectorAll('.site-header, main > header, main > footer')];
+    const slider = id('incoming-angle');
+    const directionButtons = [...document.querySelectorAll('[data-direction]')];
+    const quickButtons = [...document.querySelectorAll('[data-angle]')];
+    const predictionInputs = [...document.querySelectorAll('input[name="prediction"]')];
+    const viewButtons = [...document.querySelectorAll('[data-view-mode]')];
+    const defaultYaw = .48;
+    let activeDirection = 'air-water';
+    let trials = { 'air-water': initialTrial(), 'water-air': initialTrial() };
+    let observations = new Map();
+    let evidencePair = null;
+    let zeroUnlocked = false;
+    let activeView = 'scene';
+    let yaw = defaultYaw;
+    let dragStart = null;
+    let expanded = false;
+    let browserFullscreen = false;
+
+    function drawRay(origin, target, ink) {
+      context.strokeStyle = ink;
+      context.fillStyle = ink;
+      context.lineWidth = 3;
+      context.beginPath();
+      context.moveTo(origin.x, origin.y);
+      context.lineTo(target.x, target.y);
+      context.stroke();
+
+      const dx = target.x - origin.x;
+      const dy = target.y - origin.y;
+      const distance = Math.hypot(dx, dy);
+      const vx = dx / distance;
+      const vy = dy / distance;
+      const x = origin.x + dx * 0.72;
+      const y = origin.y + dy * 0.72;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x - 12 * vx + 5.5 * vy, y - 12 * vy - 5.5 * vx);
+      context.lineTo(x - 12 * vx - 5.5 * vy, y - 12 * vy + 5.5 * vx);
+      context.closePath();
+      context.fill();
+    }
+
+    function line(x1, y1, x2, y2, ink, thickness = 1) {
+      context.strokeStyle = ink;
+      context.lineWidth = thickness;
+      context.beginPath();
+      context.moveTo(x1, y1);
+      context.lineTo(x2, y2);
+      context.stroke();
+    }
+
+    function angleArc(center, rayEnd, normalSide, radius, ink, label) {
+      const normalAngle = normalSide * Math.PI / 2;
+      const rayAngle = Math.atan2(rayEnd.y - center.y, rayEnd.x - center.x);
+      const raw = rayAngle - normalAngle;
+      const sweep = Math.atan2(Math.sin(raw), Math.cos(raw));
+      if (Math.abs(sweep) < 2 * toRadians) return;
+      context.strokeStyle = ink;
+      context.lineWidth = 1.7;
+      context.beginPath();
+      context.arc(center.x, center.y, radius, normalAngle, normalAngle + sweep, sweep < 0);
+      context.stroke();
+      const labelRadius = radius + 16;
+      // Place the symbol just beyond the ray so narrow angles remain legible.
+      const offset = Math.sign(rayEnd.x - center.x) * 10;
+      context.font = `600 16px ${canvasFont}`;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillStyle = ink;
+      context.fillText(label, center.x + Math.cos(rayAngle) * labelRadius + offset, center.y + Math.sin(rayAngle) * labelRadius);
+    }
+
+    function drawFlat(width, height) {
+      const center = { x: width * .52, y: height / 2 };
+      const air = context.createLinearGradient(0, 0, 0, center.y);
+      air.addColorStop(0, '#172f3e');
+      air.addColorStop(1, '#204251');
+      const water = context.createLinearGradient(0, center.y, 0, height);
+      water.addColorStop(0, '#103a45');
+      water.addColorStop(1, '#082b34');
+      context.fillStyle = air;
+      context.fillRect(0, 0, width, center.y);
+      context.fillStyle = water;
+      context.fillRect(0, center.y, width, center.y);
+
+      for (let x = center.x % 26; x < width; x += 26) line(x, 0, x, height, '#c0e1e40d');
+      for (let y = center.y % 26; y < height; y += 26) line(0, y, width, y, '#c0e1e40d');
+      line(0, center.y, width, center.y, '#7ebabd', 1.7);
+      context.setLineDash([6, 6]);
+      line(center.x, 18, center.x, height - 16, '#c0d2d9', 1.25);
+      context.setLineDash([]);
+
+      const direction = directions[activeDirection];
+      const { incidence, revealed } = trials[activeDirection];
+      const outgoing = refraction(direction, incidence);
+      const sign = direction.downward ? 1 : -1;
+      const rayLength = Math.min(width * .37, center.y - 28);
+      const source = {
+        x: center.x - rayLength * Math.sin(incidence * toRadians),
+        y: center.y - sign * rayLength * Math.cos(incidence * toRadians)
+      };
+      const destination = {
+        x: center.x + rayLength * Math.sin(outgoing * toRadians),
+        y: center.y + sign * rayLength * Math.cos(outgoing * toRadians)
+      };
+      drawRay(source, center, '#ffce83');
+      angleArc(center, source, -sign, Math.min(50, rayLength * .48), '#ffce83', 'i');
+      if (revealed) {
+        drawRay(center, destination, '#72f1cd');
+        angleArc(center, destination, sign, Math.min(50, rayLength * .48), '#72f1cd', 'r');
+      }
+      context.fillStyle = '#f0f9fa';
+      context.beginPath();
+      context.arc(center.x, center.y, 4.2, 0, 2 * Math.PI);
+      context.fill();
+    }
+
+    function perspective(width, height, rotation) {
+      // World Y is vertical. The flat interface is Y = 0 and the ray plane is Z = 0.
+      const ca = Math.cos(rotation);
+      const sa = Math.sin(rotation);
+      const elevation = .37;
+      const ce = Math.cos(elevation);
+      const se = Math.sin(elevation);
+      const cameraDistance = 9;
+      const focalLength = cameraDistance * Math.min(width / 7.1, height / 4.55);
+      return ([x, y, z]) => {
+        const side = x * ca - z * sa;
+        const forward = x * sa + z * ca;
+        const vertical = (y + .28) * ce - forward * se;
+        const depth = (y + .28) * se + forward * ce;
+        const factor = focalLength / (cameraDistance - depth);
+        return { x: width * .52 + side * factor, y: height * .50 - vertical * factor, depth };
+      };
+    }
+
+    function level(halfWidth, halfDepth, height) {
+      return [
+        [-halfWidth, height, -halfDepth], [halfWidth, height, -halfDepth],
+        [halfWidth, height, halfDepth], [-halfWidth, height, halfDepth]
+      ];
+    }
+
+    function volume(lower, upper, fills) {
+      const sides = lower.map((point, index) => {
+        const next = (index + 1) % lower.length;
+        return { vertices: [point, lower[next], upper[next], upper[index]], fill: fills.side };
+      });
+      return [...sides, { vertices: lower, fill: fills.bottom }, { vertices: upper, fill: fills.top }];
+    }
+
+    function polygon(points, fill, stroke, thickness = 1) {
+      context.beginPath();
+      points.forEach(({ x, y }, index) => {
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.closePath();
+      if (fill) {
+        context.fillStyle = fill;
+        context.fill();
+      }
+      if (stroke) {
+        context.lineWidth = thickness;
+        context.strokeStyle = stroke;
+        context.stroke();
+      }
+    }
+
+    function faces(project, surfaces, stroke) {
+      const sorted = surfaces.map(({ vertices, fill }) => {
+        const points = vertices.map(project);
+        const depth = points.reduce((sum, point) => sum + point.depth, 0) / points.length;
+        return { points, depth, fill };
+      }).sort((first, second) => first.depth - second.depth);
+      for (const { points, fill } of sorted) polygon(points, fill, stroke);
+    }
+
+    function worldLine(project, first, last, color, thickness = 1) {
+      const start = project(first);
+      const end = project(last);
+      line(start.x, start.y, end.x, end.y, color, thickness);
+    }
+
+    function sceneAngle(project, angle, normalSide, raySide, label, color) {
+      if (angle < 2) return;
+      const radius = .48;
+      context.beginPath();
+      for (let step = 0; step <= 20; step += 1) {
+        const a = angle * toRadians * step / 20;
+        const p = project([raySide * radius * Math.sin(a), normalSide * radius * Math.cos(a), 0]);
+        if (step === 0) context.moveTo(p.x, p.y);
+        else context.lineTo(p.x, p.y);
+      }
+      context.lineWidth = 1.55;
+      context.strokeStyle = color;
+      context.stroke();
+      const a = angle * toRadians;
+      const badge = project([raySide * .64 * Math.sin(a), normalSide * .64 * Math.cos(a), 0]);
+      context.font = `600 14px ${canvasFont}`;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.fillStyle = color;
+      context.fillText(label, badge.x + raySide * 9, badge.y);
+    }
+
+    function sceneLabel(text, x, y, color, fontSize, align = 'left') {
+      context.font = `600 ${fontSize}px ${canvasFont}`;
+      context.textAlign = align;
+      context.textBaseline = 'middle';
+      context.lineWidth = 4;
+      context.strokeStyle = '#112936';
+      context.strokeText(text, x, y);
+      context.fillStyle = color;
+      context.fillText(text, x, y);
+    }
+
+    function sceneLabels(project, width) {
+      const fontSize = width < 500 ? 12 : 14;
+      const normal = project([0, 1.52, 0]);
+      const section = project([1.64, .86, 0]);
+      const water = project([-1.4, -.86, 1.12]);
+      const surface = project([2.1, 0, .7]);
+      const air = project([-1.72, 1.07, -.48]);
+      sceneLabel('法线', normal.x + 9, normal.y, '#dce9ef', fontSize);
+      sceneLabel('光路剖面', section.x + 8, section.y, '#b0d9f1', fontSize);
+      sceneLabel('水  n = 1.33', water.x, water.y, '#9be6e9', fontSize);
+      sceneLabel('水面', Math.min(surface.x + 7, width - 33), surface.y, '#a8edef', fontSize);
+      sceneLabel('空气  n = 1.00', air.x - 4, air.y, '#deedf3', fontSize, 'right');
+    }
+
+    function drawScene(width, height) {
+      const project = perspective(width, height, yaw);
+      const backlight = context.createRadialGradient(width * .54, height * .38, 4, width * .54, height * .38, Math.max(width * .56, height * .62));
+      backlight.addColorStop(0, '#27546a');
+      backlight.addColorStop(.58, '#17384a');
+      backlight.addColorStop(1, '#0c2431');
+      context.fillStyle = backlight;
+      context.fillRect(0, 0, width, height);
+
+      // The aquarium sits on a projected optical bench. The grid marks are all coplanar.
+      for (let x = -6; x <= 6; x += .5) worldLine(project, [x, -1.65, -4], [x, -1.65, 4], '#9ecadb22');
+      for (let z = -4; z <= 4; z += .5) worldLine(project, [-6, -1.65, z], [6, -1.65, z], '#9ecadb22');
+      const bench = volume(level(2.63, 1.54, -1.55), level(2.63, 1.54, -1.34), {
+        side: '#173444', bottom: '#0d2230', top: '#284758'
+      });
+      faces(project, bench, '#7093a0');
+      polygon(level(2.45, 1.38, -1.33).map(project), '#1d3b48', '#83bbc36c');
+
+      const floor = level(2.10, 1.13, -1.29);
+      const waterline = level(2.10, 1.13, 0);
+      const rim = level(2.10, 1.13, .42);
+      const water = volume(floor, waterline, {
+        side: '#169aab44', bottom: '#0b6b8470', top: '#4ac5cc61'
+      });
+      const glass = volume(floor, rim, {
+        side: '#a8e9f317', bottom: null, top: null
+      });
+      faces(project, [...glass, ...water], '#91c7d14f');
+      polygon(waterline.map(project), null, '#76e4e4aa', 1.35);
+      polygon(rim.map(project), null, '#b2e2ea91', 1.25);
+      polygon(level(2.04, 1.07, .42).map(project), null, '#b2e2ea4f');
+
+      const section = [[-1.68, -1.24, 0], [1.68, -1.24, 0], [1.68, 1.55, 0], [-1.68, 1.55, 0]];
+      context.setLineDash([4, 6]);
+      polygon(section.map(project), '#7ab4dd1d', '#a6d1f498', 1);
+      context.setLineDash([]);
+      worldLine(project, [-1.68, 0, 0], [1.68, 0, 0], '#9bf6eacc', 1.6);
+      context.setLineDash([6, 5]);
+      worldLine(project, [0, -1.21, 0], [0, 1.54, 0], '#e3eef2', 1.35);
+      context.setLineDash([]);
+
+      const direction = directions[activeDirection];
+      const { incidence, revealed } = trials[activeDirection];
+      const outgoing = refraction(direction, incidence);
+      const normalSide = direction.downward ? 1 : -1;
+      const sourceAngle = incidence * toRadians;
+      const exitAngle = outgoing * toRadians;
+      const sourceLength = direction.downward ? 1.32 : 1.19;
+      const exitLength = direction.downward ? 1.19 : 1.45;
+      const center = project([0, 0, 0]);
+      const source = project([-sourceLength * Math.sin(sourceAngle), normalSide * sourceLength * Math.cos(sourceAngle), 0]);
+      const destination = project([exitLength * Math.sin(exitAngle), -normalSide * exitLength * Math.cos(exitAngle), 0]);
+
+      drawRay(source, center, '#ffcd82');
+      sceneAngle(project, incidence, normalSide, -1, 'i', '#ffcd82');
+      context.fillStyle = '#ffcd8242';
+      context.beginPath();
+      context.arc(source.x, source.y, 7.2, 0, 2 * Math.PI);
+      context.fill();
+      context.fillStyle = '#ffe2af';
+      context.beginPath();
+      context.arc(source.x, source.y, 3.25, 0, 2 * Math.PI);
+      context.fill();
+      if (revealed) {
+        drawRay(center, destination, '#71f2cf');
+        sceneAngle(project, outgoing, -normalSide, 1, 'r', '#71f2cf');
+      }
+      context.fillStyle = '#effbff';
+      context.beginPath();
+      context.arc(center.x, center.y, 4, 0, 2 * Math.PI);
+      context.fill();
+      sceneLabels(project, width);
+    }
+
+    function draw() {
+      if (!context) return;
+      const { width, height } = plot.getBoundingClientRect();
+      if (!width || !height) return;
+      const scale = window.devicePixelRatio || 1;
+      const pixelsWide = Math.round(width * scale);
+      const pixelsHigh = Math.round(height * scale);
+      if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+      if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      context.lineJoin = 'round';
+      if (activeView === 'scene') drawScene(width, height);
+      else drawFlat(width, height);
+    }
+
+    function setYaw(angle) {
+      yaw = Math.min(.84, Math.max(-.84, angle));
+      draw();
+    }
+
+    function setView(view) {
+      activeView = view;
+      plot.dataset.view = activeView;
+      viewButtons.forEach((button) => button.setAttribute('aria-pressed', button.dataset.viewMode === activeView));
+      id('camera-controls').hidden = activeView === 'flat';
+      id('view-hint').textContent = activeView === 'scene'
+        ? '横向拖动或用旋转按钮换角度。观察光路剖面，切到平面量角核对角度。'
+        : '现在正对光路剖面。两个角都从法线量起。';
+      draw();
+    }
+
+    function setExpanded(active) {
+      if (expanded === active) return;
+      expanded = active;
+      interaction.classList.toggle('is-fullscreen', active);
+      document.documentElement.classList.toggle('interactive-open', active);
+      id('fullscreen-bar').hidden = !active;
+      outsideInteraction.forEach((element) => { element.inert = active; });
+      if (active) {
+        interaction.scrollTop = 0;
+        exitFullscreen.focus({ preventScroll: true });
+      } else {
+        enterFullscreen.focus({ preventScroll: true });
+      }
+    }
+
+    async function openInteractiveFullscreen() {
+      setExpanded(true);
+      try {
+        await interaction.requestFullscreen?.();
+      } catch {
+        // Embedding surfaces may reject native fullscreen. The fixed view stays active.
+      }
+    }
+
+    function closeInteractiveFullscreen() {
+      setExpanded(false);
+      if (document.fullscreenElement === interaction) {
+        document.exitFullscreen().catch(() => {
+          if (document.fullscreenElement === interaction) setExpanded(true);
+        });
+      }
+    }
+
+    function refreshView() {
+      const trial = trials[activeDirection];
+      const direction = directions[activeDirection];
+      const outgoing = refraction(direction, trial.incidence);
+      const outcome = bending(trial.incidence, outgoing);
+      directionButtons.forEach((button) => button.setAttribute('aria-pressed', button.dataset.direction === activeDirection));
+      predictionInputs.forEach((input) => { input.checked = input.value === trial.prediction; });
+
+      id('prediction-area').hidden = trial.revealed;
+      id('prediction-done').hidden = !trial.revealed;
+      id('reveal').disabled = !trial.prediction;
+      if (trial.revealed) {
+        const actual = turnLabels[bending(defaultAngle, refraction(direction, defaultAngle))];
+        const predictionNote = `你选了“${turnLabels[trial.prediction]}”。30° 时模型显示“${actual}”。`;
+        if (id('prediction-note').textContent !== predictionNote) id('prediction-note').textContent = predictionNote;
+      }
+
+      const degrees = `${trial.incidence}°`;
+      slider.min = zeroUnlocked ? '0' : '1';
+      slider.value = trial.incidence;
+      slider.setAttribute('aria-valuetext', degrees);
+      slider.disabled = !trial.revealed;
+      id('slider-angle').textContent = degrees;
+      id('angle-in').textContent = degrees;
+      id('angle-out').textContent = trial.revealed ? `${outgoing.toFixed(1)}°` : '待验证';
+      id('turn').textContent = trial.revealed ? turnLabels[outcome] : '待验证';
+      id('angle-hint').textContent = trial.revealed
+        ? zeroUnlocked ? '两个角都从法线量起。' : '两个角都从法线量起。完成解释后验证 0°。'
+        : '先验证预测。两个角都从法线量起。';
+      id('record').disabled = !trial.revealed;
+      quickButtons.forEach((button) => {
+        button.disabled = !trial.revealed || (Number(button.dataset.angle) === 0 && !zeroUnlocked);
+        button.setAttribute('aria-pressed', Number(button.dataset.angle) === trial.incidence);
+      });
+      draw();
+    }
+
+    function observationKey(direction, incidence) {
+      return `${direction}:${incidence}`;
+    }
+
+    function showRayPair(target, readings) {
+      const figures = readings.map(({ direction, incidence, outgoing }) => {
+        const chart = id('ray-sample-template').content.cloneNode(true);
+        const plot = chart.querySelector('.mini-ray-plot');
+        plot.dataset.direction = direction;
+        const vertical = directions[direction].downward ? 1 : -1;
+        plot.querySelector('.evidence-ray.in').style.setProperty('--ray-angle', `${vertical * (-90 - incidence)}deg`);
+        plot.querySelector('.evidence-ray.out').style.setProperty('--ray-angle', `${vertical * (90 - outgoing)}deg`);
+        chart.querySelector('figcaption').textContent = directions[direction].label;
+        const angle = document.createElement('strong');
+        angle.textContent = `${outgoing.toFixed(1)}°`;
+        chart.querySelector('.diagram-reading').append('折射角 ', angle);
+        return chart;
+      });
+      id(target).replaceChildren(...figures);
+    }
+
+    function refreshRecords() {
+      const tbody = id('record-rows');
+      tbody.replaceChildren();
+      if (!observations.size) {
+        const cell = tbody.insertRow().insertCell();
+        cell.colSpan = 4;
+        cell.className = 'empty';
+        cell.textContent = '验证预测后，点“记录本次”。';
+      }
+      for (const { direction, incidence, outgoing, outcome } of observations.values()) {
+        const row = tbody.insertRow();
+        const values = [directions[direction].label, `${incidence}°`, `${outgoing.toFixed(1)}°`, turnLabels[outcome]];
+        for (const value of values) row.insertCell().textContent = value;
+      }
+
+      const paired = [...observations.values()]
+        .filter((item) => item.direction === 'air-water' && item.incidence > 0)
+        .map((item) => [item, observations.get(observationKey('water-air', item.incidence))])
+        .filter(([, reverse]) => reverse);
+      if (!evidencePair && paired.length) {
+        evidencePair = paired.find(([item]) => item.incidence === defaultAngle) || paired[0];
+        const sameAngle = evidencePair[0].incidence;
+        id('compare-values').textContent = `两条光路的入射角同为 ${sameAngle}°。比较折射光和虚线法线的夹角。`;
+        id('explain-jump').textContent = `看 ${sameAngle}° 同角对照 ↓`;
+        showRayPair('paired-rays', evidencePair);
+      }
+      id('compare-empty').hidden = Boolean(evidencePair);
+      id('compare-result').hidden = !evidencePair;
+      id('explain-jump').hidden = !evidencePair;
+    }
+
+    function setAngle(incidence) {
+      if (!trials[activeDirection].revealed || (incidence === 0 && !zeroUnlocked)) return;
+      trials[activeDirection].incidence = incidence;
+      id('announce').textContent = '';
+      refreshView();
+    }
+
+    function feedback(target, message, correct) {
+      const element = id(target);
+      element.textContent = message;
+      element.dataset.state = correct ? 'correct' : 'retry';
+    }
+
+    function revisitPredictions() {
+      const list = id('prediction-review-list');
+      list.replaceChildren();
+      for (const item of evidencePair) {
+        const guess = trials[item.direction].prediction;
+        const action = guess === item.outcome ? '保留原预测' : '修正原预测';
+        const row = document.createElement('li');
+        row.textContent = `${directions[item.direction].label}原先选“${turnLabels[guess]}”。${item.incidence}° 的记录支持“${turnLabels[item.outcome]}”，${action}。`;
+        list.appendChild(row);
+      }
+      id('prediction-review').hidden = false;
+    }
+
+    function checkExplanation(event) {
+      event.preventDefault();
+      if (!evidencePair) return;
+      const fromNormal = id('angle-reference').value === 'normal';
+      const anglesMatch = id('explain-forward').value === 'less' && id('explain-reverse').value === 'more';
+      if (!fromNormal || !anglesMatch) {
+        feedback('explain-feedback', !fromNormal
+          ? '找过入射点、与水面垂直的虚线。两边的角都由它量起。'
+          : '把每个折射角分别与同一个入射角比较，再检查大小关系。', false);
+        return;
+      }
+      const [forward, reverse] = evidencePair;
+      feedback('explain-feedback', `两个角都以法线为参照。空气 → 水的 ${forward.outgoing.toFixed(1)}° 小于 ${forward.incidence}°，光更靠近法线。水 → 空气的 ${reverse.outgoing.toFixed(1)}° 大于 ${reverse.incidence}°，光更远离法线。`, true);
+      revisitPredictions();
+      id('boundary-task').hidden = false;
+      for (const control of event.currentTarget.elements) control.disabled = true;
+      id('explain-feedback').focus();
+    }
+
+    function checkBoundary(event) {
+      event.preventDefault();
+      if (id('boundary-task').hidden || zeroUnlocked) return;
+      const correct = id('zero-answer').value === 'zero';
+      zeroUnlocked = true;
+      setAngle(0);
+      id('zero-answer').disabled = true;
+      id('verify-zero').disabled = true;
+      id('challenge-action').hidden = false;
+      feedback('zero-result', `${correct ? '你的预测与模型一致。' : '用模型修正一下。'}两种方向的入射角和折射角都是 0°。光进入另一种介质时传播速度改变，传播方向仍沿法线。`, correct);
+      showRayPair('zero-rays', Object.keys(directions).map((direction) => ({ direction, incidence: 0, outgoing: refraction(directions[direction], 0) })));
+      const a = refraction(directions['air-water'], transferIncidence).toFixed(1);
+      const b = refraction(directions['water-air'], transferIncidence).toFixed(1);
+      id('transfer-records').textContent = `空气和水之间的两条记录。入射角都是 ${transferIncidence}°。甲的折射角为 ${a}°，乙为 ${b}°。`;
+      id('transfer-task').hidden = false;
+      id('zero-result').focus();
+    }
+
+    function checkTransfer(event) {
+      event.preventDefault();
+      if (id('transfer-task').hidden) return;
+      const correct = id('transfer-answer').value === 'b';
+      const outgoing = refraction(directions['water-air'], transferIncidence).toFixed(1);
+      feedback('transfer-feedback', correct
+        ? `乙的 ${outgoing}° 大于入射角 ${transferIncidence}°，说明光远离法线，对应水 → 空气。请用“从法线量、比较角的大小”向同桌解释。`
+        : `先找折射角比入射角 ${transferIncidence}° 大的一组。水 → 空气时，哪条记录显示折射光更远离法线？`, correct);
+    }
+
+    function resetLearningTasks() {
+      evidencePair = null;
+      zeroUnlocked = false;
+      for (const formId of ['explain-form', 'zero-form', 'transfer-form']) {
+        const form = id(formId);
+        form.reset();
+        for (const control of form.elements) control.disabled = false;
+      }
+      for (const elementId of ['explain-feedback', 'zero-result', 'transfer-feedback', 'compare-values', 'transfer-records']) {
+        id(elementId).textContent = '';
+      }
+      id('prediction-review-list').replaceChildren();
+      id('paired-rays').replaceChildren();
+      id('zero-rays').replaceChildren();
+      for (const elementId of ['prediction-review', 'boundary-task', 'challenge-action', 'transfer-task']) {
+        id(elementId).hidden = true;
+      }
+    }
+
+    for (const button of directionButtons) {
+      button.addEventListener('click', () => {
+        activeDirection = button.dataset.direction;
+        id('announce').textContent = '';
+        refreshView();
+      });
+    }
+    for (const input of predictionInputs) {
+      input.addEventListener('change', () => {
+        trials[activeDirection].prediction = input.value;
+        id('reveal').disabled = false;
+      });
+    }
+    id('reveal').addEventListener('click', () => {
+      trials[activeDirection].revealed = true;
+      refreshView();
+      slider.focus();
+    });
+    slider.addEventListener('input', () => setAngle(Number(slider.value)));
+    for (const button of quickButtons) {
+      button.addEventListener('click', () => setAngle(Number(button.dataset.angle)));
+    }
+    id('record').addEventListener('click', () => {
+      const { incidence, revealed } = trials[activeDirection];
+      if (!revealed) return;
+      const key = observationKey(activeDirection, incidence);
+      if (observations.has(key)) {
+        id('announce').textContent = '这一方向和角度已记录。';
+        return;
+      }
+      const outgoing = refraction(directions[activeDirection], incidence);
+      const needsPair = !evidencePair;
+      observations.set(key, { direction: activeDirection, incidence, outgoing, outcome: bending(incidence, outgoing) });
+      refreshRecords();
+      id('announce').textContent = needsPair && evidencePair
+        ? '两条同角记录已齐，可以填写解释。'
+        : `已记录 ${directions[activeDirection].label}，入射角 ${incidence}°。`;
+    });
+    id('explain-form').addEventListener('submit', checkExplanation);
+    id('zero-form').addEventListener('submit', checkBoundary);
+    id('transfer-form').addEventListener('submit', checkTransfer);
+    id('try-zero').addEventListener('click', () => {
+      setAngle(0);
+      slider.focus();
+    });
+    id('reset').addEventListener('click', () => {
+      activeDirection = 'air-water';
+      trials = { 'air-water': initialTrial(), 'water-air': initialTrial() };
+      observations = new Map();
+      resetLearningTasks();
+      refreshView();
+      refreshRecords();
+      id('announce').textContent = '已清空预测和记录。';
+      directionButtons[0].focus();
+    });
+    for (const button of viewButtons) button.addEventListener('click', () => setView(button.dataset.viewMode));
+    for (const button of document.querySelectorAll('[data-turn]')) {
+      button.addEventListener('click', () => setYaw(yaw + Number(button.dataset.turn) * .22));
+    }
+    id('reset-camera').addEventListener('click', () => setYaw(defaultYaw));
+    enterFullscreen.addEventListener('click', openInteractiveFullscreen);
+    exitFullscreen.addEventListener('click', closeInteractiveFullscreen);
+    id('jump-records').addEventListener('click', () => {
+      const study = id('study');
+      study.focus({ preventScroll: true });
+      study.scrollIntoView({ block: 'start' });
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement === interaction) {
+        browserFullscreen = true;
+        if (!expanded) closeInteractiveFullscreen();
+      } else if (browserFullscreen) {
+        browserFullscreen = false;
+        setExpanded(false);
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && expanded) {
+        event.preventDefault();
+        closeInteractiveFullscreen();
+      }
+    });
+    canvas.addEventListener('pointerdown', (event) => {
+      if (activeView !== 'scene' || event.button !== 0 || dragStart) return;
+      dragStart = { pointer: event.pointerId, x: event.clientX, yaw };
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (dragStart?.pointer !== event.pointerId) return;
+      setYaw(dragStart.yaw + (event.clientX - dragStart.x) * .009);
+    });
+    canvas.addEventListener('lostpointercapture', () => { dragStart = null; });
+
+    new ResizeObserver(draw).observe(plot);
+    refreshView();
+  </script>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

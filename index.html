@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>交互课件案例库</title>
+  <link rel="stylesheet" href="site-header.css">
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 "Microsoft YaHei", sans-serif;
+      --paper: #f5f3ed;
+      --ink: #202d28;
+      --muted: #53625b;
+      --line: #d9ddd3;
+      --green: #285c4b;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    h1, h2, h3, p { margin: 0; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #9f6237; outline-offset: 3px; }
+    .shell { width: min(1240px, calc(100% - 40px)); margin-inline: auto; }
+    .site-header .site-header-inner { width: min(1240px, calc(100% - 40px)); min-height: 48px; }
+    .site-header h1 { font-size: clamp(1.08rem, 2vw, 1.44rem); line-height: 1.2; }
+    .site-header .site-brand { gap: 9px; min-height: 44px; }
+    .featured {
+      display: grid; grid-template-columns: 1.63fr 1fr 1fr; gap: 2px; overflow: hidden; margin: .6rem 0 .68rem;
+      min-height: 98px; height: clamp(106px, 12vw, 144px); border-radius: .65rem; background: #fffdf8;
+    }
+    .featured a { min-width: 0; display: flex; align-items: flex-end; position: relative; isolation: isolate; overflow: hidden; background: #172c37; color: white; text-decoration: none; }
+    .featured img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .16s ease; }
+    .featured a::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #081623ea, #08162324 54%, transparent); z-index: -1; }
+    .featured a:focus-visible { outline-offset: -4px; }
+    .featured a:hover img { transform: scale(1.035); }
+    .featured span { padding: .41rem .58rem; font-weight: 700; font-size: clamp(.75rem, 1.3vw, 1.02rem); line-height: 1.24; }
+    .featured .feature-animation img { object-position: center 48%; }
+    .featured .feature-poem img { object-position: center 47%; }
+    .featured .feature-gallery img { object-position: center 58%; }
+    .browse { display: grid; gap: .36rem; margin-bottom: .48rem; }
+    .filters { display: flex; gap: .28rem; flex-wrap: wrap; margin: 0; }
+    .filter, .search {
+      min-height: 44px; border: 1px solid #c9d3c7; background: #fdfcf7; color: var(--ink); border-radius: .58rem; font: inherit;
+    }
+    .filter { padding: .26rem .54rem; cursor: pointer; touch-action: manipulation; font-size: .85rem; }
+    .filter:hover { border-color: #559181; }
+    .filter[aria-pressed="true"] { background: var(--green); color: white; border-color: var(--green); }
+    .search { width: 100%; min-width: 0; padding: .28rem .48rem; font-size: .84rem; }
+    .browse-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .23rem .58rem; }
+    .browse-fields { width: min(430px, 100%); display: grid; grid-template-columns: minmax(100px, .85fr) minmax(112px, 1.5fr); gap: .33rem; }
+    .result-bar { min-height: 2rem; display: flex; align-items: center; gap: .5rem; }
+    #search-result { color: var(--muted); font-size: .78rem; }
+    #reset-filters { min-height: 36px; padding: .15rem .45rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--green); background: #fffdf8; font: inherit; font-size: .79rem; cursor: pointer; }
+    #reset-filters:hover { border-color: #559181; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .cases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.45rem, .75vw, .62rem); }
+    .case { min-width: 0; display: flex; flex-direction: column; }
+    .case .case-main {
+      display: flex; flex-direction: column; height: 100%; overflow: hidden; text-decoration: none;
+      background: #fffdf8; border: 1px solid var(--line); border-radius: .66rem; box-shadow: 0 2px 10px #2033240b;
+      transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+    .case .case-main:hover { border-color: #7ca594; transform: translateY(-2px); box-shadow: 0 7px 19px #20332416; }
+    .case.has-modules { border: 1px solid var(--line); border-radius: .66rem; background: #fffdf8; }
+    .case.has-modules .case-main { border: 0; box-shadow: none; }
+    .case.has-modules .case-main:hover { transform: none; }
+    .module-links { display: flex; flex-wrap: wrap; gap: .05rem .15rem; padding: .04rem .34rem .08rem; border-top: 1px solid #e0e6db; }
+    .module-links a { display: inline-flex; align-items: center; padding: .12rem .26rem; min-height: 36px; color: #285447; font-size: .75rem; border-radius: .35rem; text-underline-offset: .2em; }
+    .module-links a:hover { background: #ebf2e9; }
+    .case img {
+      width: 100%; aspect-ratio: 2.18/1; height: auto; display: block; object-fit: cover;
+      background: #d8e1d4;
+    }
+    .case-body { display: flex; flex-direction: column; align-items: start; flex: 1; padding: .38rem .52rem .43rem; }
+    .grade { color: #366452; font-size: .74rem; font-weight: 700; }
+    .case h2 { font-size: clamp(.94rem, 1.3vw, 1.12rem); line-height: 1.24; margin: .13rem 0 .16rem; overflow-wrap: anywhere; }
+    .case-description { color: var(--muted); font-size: .81rem; line-height: 1.34; margin-bottom: .22rem; }
+    .enter { margin-top: auto; color: var(--green); font-size: .77rem; font-weight: 700; }
+    .case-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .18rem .35rem; width: 100%; margin-top: auto; }
+    .case-actions .enter { margin-top: 0; }
+    .case-open-count, .case-count-source { font-size: .73rem; color: #3f6155; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .case-open-count { margin-left: auto; }
+    .cases-empty { padding: 1.2rem 0; color: var(--muted); }
+    .page-foot {
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; text-align: center;
+      gap: .28rem; margin-top: .8rem; padding: .75rem 0 1rem; border-top: 1px solid var(--line);
+      color: #39534a; font-size: .88rem;
+    }
+    .page-foot strong { color: #214639; font-weight: 700; }
+    @media (max-width: 1120px) { .cases { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+    @media (max-width: 920px) { .cases { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    @media (max-width: 650px) {
+      .shell { width: calc(100% - 24px); }
+      .site-header .site-header-inner { width: calc(100% - 24px); min-height: 44px; }
+      .featured { grid-template-columns: 1.4fr 1fr 1fr; height: 98px; margin-top: .45rem; }
+      .cases { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 465px) {
+      .featured span { padding-inline: .33rem; }
+      .filter { padding-inline: .49rem; }
+      .case-body { padding: .34rem .4rem .38rem; }
+      .case-description { font-size: .78rem; }
+    }
+    @media (pointer: coarse) { .module-links a, #reset-filters { min-height: 44px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .case .case-main { transition: none; }
+      .case .case-main:hover { transform: none; }
+      .featured img { transition: none; }
+      .featured a:hover img { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <h1><a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a></h1>
+    </div>
+  </header>
+  <main class="shell">
+    <nav class="featured" aria-label="精选课件">
+      <a class="feature-animation" href="physics-sound-animation.html"><img src="case-previews/sound-animation.webp" alt="" width="720" height="330"><span>声音怎样传播</span></a>
+      <a class="feature-poem" href="chinese-qiusi.html"><img src="case-previews/qiusi.webp" alt="" width="720" height="405"><span>天净沙·秋思</span></a>
+      <a class="feature-gallery" href="xr-gallery.html"><img src="case-previews/xr-gallery.webp" alt="" width="720" height="330"><span>展馆动线</span></a>
+    </nav>
+    <section id="catalog" aria-label="筛选与打开课件">
+      <div class="browse">
+        <div class="filters" aria-label="按学段或专题筛选" role="group">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button class="filter" type="button" data-filter="kindergarten" aria-pressed="false">幼儿园</button>
+          <button class="filter" type="button" data-filter="primary" aria-pressed="false">小学</button>
+          <button class="filter" type="button" data-filter="middle" aria-pressed="false">初中</button>
+          <button class="filter" type="button" data-filter="high" aria-pressed="false">高中</button>
+          <button class="filter" type="button" data-filter="secondary-voc" aria-pressed="false">中职</button>
+          <button class="filter" type="button" data-filter="vocational" aria-pressed="false">高职</button>
+          <button class="filter" type="button" data-filter="university" aria-pressed="false">本科</button>
+          <button class="filter" type="button" data-filter="digital-twin" aria-pressed="false">数字孪生技术</button>
+          <button class="filter" type="button" data-filter="evidence" aria-pressed="false">证据推理</button>
+          <button class="filter" type="button" data-filter="xr" aria-pressed="false">沉浸式实训</button>
+          <button class="filter" type="button" data-filter="career" aria-pressed="false">岗位实训</button>
+          <button class="filter" type="button" data-filter="animation" aria-pressed="false">动画演示</button>
+        </div>
+        <div class="browse-tools">
+          <div class="browse-fields">
+            <label><span class="sr-only">按学科筛选</span><select class="search" id="case-subject"><option value="">所有学科</option></select></label>
+            <label><span class="sr-only">搜索课件</span><input class="search" id="case-search" type="search" placeholder="搜课件或主题" autocomplete="off" maxlength="100"></label>
+          </div>
+          <div class="result-bar">
+            <p id="search-result" role="status"></p>
+            <button type="button" id="reset-filters" hidden>清除筛选</button>
+          </div>
+        </div>
+      </div>
+      <div class="cases" id="cases">
+        <article class="case" data-level="kindergarten" data-subject="科学" data-tags="科学 宇宙 星球 NASA">
+          <a class="case-main" href="kindergarten-planets.html">
+            <img src="case-previews/planets.webp" alt="" width="720" height="405">
+            <div class="case-body"><p class="grade">幼儿园 · 科学</p><h2>八大行星</h2><p class="case-description">从太阳系飞近一颗行星，听线索、找地球。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="kindergarten" data-subject="健康" data-tags="幼儿 学前 健康 社会 情绪 心情 表情 情感 同伴 表达">
+          <a class="case-main" href="kindergarten-emotions.html">
+            <img src="case-previews/kindergarten-emotions.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">幼儿园 · 情绪识别</p><h2>心情小剧场</h2><p class="case-description">看表情和动作，试着说出感受，想想怎么回应。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="kindergarten" data-subject="健康" data-tags="幼儿 学前 健康 习惯 养成 卫生 洗手 饭前 便后 跟做">
+          <a class="case-main" href="kindergarten-habits.html">
+            <img src="case-previews/kindergarten-habits.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">幼儿园 · 习惯养成</p><h2>小手洗干净</h2><p class="case-description">在生活场景里找洗手时机，排步骤，跟着搓手。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="primary" data-subject="数学" data-tags="数学 周长 面积 长方形 正方形">
+          <a class="case-main" href="math-area.html">
+            <img src="case-previews/math.webp" alt="" width="720" height="405">
+            <div class="case-body"><p class="grade">小学 · 数学</p><h2>同样的围栏，能围多大？</h2><p class="case-description">调整菜地长宽，把两种围法放到同一格尺上比较。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="primary" data-subject="语文" data-method="evidence" data-tags="小学 五年级 语文 草船借箭 三国演义 四大名著 诸葛亮 因果 证据推理 写作">
+          <a class="case-main" href="chinese-boat.html">
+            <img src="case-previews/reading-boat.webp" alt="" width="720" height="360" loading="lazy">
+            <div class="case-body"><p class="grade">小学 · 语文</p><h2>草船借箭</h2><p class="case-description">点读雾、备船和人物判断，用三条线索修订解释。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="middle" data-subject="物理" data-tags="中学 初中 物理 折射 法线 光学">
+          <a class="case-main" href="light-refraction.html">
+            <img src="case-previews/optics.webp" alt="" width="720" height="405">
+            <div class="case-body"><p class="grade">初中 · 物理</p><h2>光过水面，往哪边偏？</h2><p class="case-description">固定入射角，比较空气入水和水入空气的光路。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="middle" data-subject="物理" data-method="animation" data-tags="动画 演示 初中 八年级 物理 声现象 声音 声波 纵波 空气 振动">
+          <a class="case-main" href="physics-sound-animation.html">
+            <img src="case-previews/sound-animation.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">初中 · 物理</p><h2>声音向前传，空气也一路跑了吗？</h2><p class="case-description">慢放、逐帧追踪空气微粒，对照两个探测点的到达时刻。</p><span class="enter">打开动画 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="middle" data-subject="语文" data-tags="中学 初中 语文 古诗 意象 马致远">
+          <a class="case-main" href="chinese-qiusi.html">
+            <img src="case-previews/qiusi.webp" alt="" width="720" height="405">
+            <div class="case-body"><p class="grade">初中 · 语文</p><h2>天净沙·秋思</h2><p class="case-description">转看三维秋景，对读原句和改句，写一张证据卡。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="middle" data-subject="语文" data-method="evidence" data-tags="中学 初中 八年级 语文 桃花源记 陶渊明 文言文 证据推理 推断 写作">
+          <a class="case-main" href="chinese-peach.html">
+            <img src="case-previews/reading-peach.webp" alt="" width="720" height="360" loading="lazy">
+            <div class="case-body"><p class="grade">初中 · 语文</p><h2>桃花源记</h2><p class="case-description">跟着渔人走两次，用原文区分重寻结果与原因。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case has-modules" data-level="middle" data-subject="数学" data-tags="初中 中学 数学 几何 立体 棱柱 正方体 欧拉 展开 三视图">
+          <a class="case-main" href="math-solids.html">
+            <img src="case-previews/solids.webp" alt="" width="720" height="405" loading="lazy">
+            <div class="case-body"><p class="grade">初中 · 数学</p><h2>立体几何实验室</h2><p class="case-description">动手数棱面、折正方体，换个方向看同一组积木。</p><span class="enter">打开课件 →</span></div>
+          </a>
+          <nav class="module-links" aria-label="立体几何章节">
+            <a href="math-solids.html#prism">棱柱计数</a>
+            <a href="math-solids.html#net">展开折叠</a>
+            <a href="math-solids.html#views">积木三视图</a>
+          </nav>
+        </article>
+        <article class="case" data-level="middle" data-subject="化学" data-method="evidence" data-tags="初中 九年级 化学 质量守恒 天平 气泡 开放 封闭 对照 证据推理">
+          <a class="case-main" href="chemistry-mass.html">
+            <img src="case-previews/reading-chemistry.webp" alt="" width="720" height="360" loading="lazy">
+            <div class="case-body"><p class="grade">初中 · 化学</p><h2>有气泡，天平读数一定会变吗？</h2><p class="case-description">分别称量开放和封闭的模拟装置，解释读数为什么不同。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="middle" data-subject="化学" data-method="animation" data-tags="初中 化学 动画 三维 盐水 浑水 过滤 滤纸 滤液 盐砂 混合物 分离">
+          <a class="case-main" href="chem-filtration.html">
+            <img src="case-previews/chem-filtration.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">初中 · 化学</p><h2>盐水和浑水，滤纸会留下什么？</h2><p class="case-description">暂停观察滤纸两侧，追踪砂粒和溶解的食盐。</p><span class="enter">打开动画 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="middle" data-subject="生物学" data-method="evidence" data-tags="初中 七年级 生物学 植物 蒸腾 叶片 水蒸气 水珠 对照 证据推理">
+          <a class="case-main" href="biology-transpiration.html">
+            <img src="case-previews/reading-biology.webp" alt="" width="720" height="360" loading="lazy">
+            <div class="case-body"><p class="grade">初中 · 生物学</p><h2>袋子里的水珠是叶片送出来的吗？</h2><p class="case-description">比较带叶组、空袋组和盆土暴露组，判断水珠能说明什么。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="middle" data-subject="生物学" data-method="animation" data-tags="初中 生物 生物学 动画 三维 呼吸 吸气 呼气 肺 膈肌 胸廓 钟罩">
+          <a class="case-main" href="bio-breathing.html">
+            <img src="case-previews/bio-breathing.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">初中 · 生物学</p><h2>吸气时，膈肌往哪儿走？</h2><p class="case-description">看膈肌、胸廓和气流怎样一起变化，再解释钟罩模型。</p><span class="enter">打开动画 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="middle" data-subject="英语" data-method="evidence" data-tags="初中 外语 英语 英文 阅读 校园开放日 活动 公告 时间表 A2 Open Day 证据推理">
+          <a class="case-main" href="english-notice.html">
+            <img src="case-previews/reading-english.webp" alt="" width="720" height="360" loading="lazy">
+            <div class="case-body"><p class="grade">初中 · 英语</p><h2 lang="en">Which workshop can Amy join?</h2><p class="case-description">交叉核对英文留言、日程和活动规则，替 Amy 选择活动。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case has-modules" data-level="high" data-subject="地理" data-tags="高中 中学 地理 地球 四季 地轴 南宁 漠河 昼长 二分二至 太阳高度">
+          <a class="case-main" href="geography-motion.html">
+            <img src="case-previews/geography.webp" alt="" width="720" height="405" loading="lazy">
+            <div class="case-body"><p class="grade">高中 · 地理</p><h2>地球运动实验台</h2><p class="case-description">改变地轴与观测纬度，从太空和地面解释昼长。</p><span class="enter">打开课件 →</span></div>
+          </a>
+          <nav class="module-links" aria-label="地球运动章节">
+            <a href="geography-motion.html#axis">地轴与四季</a>
+            <a href="geography-motion.html#sky">地面看太阳</a>
+            <a href="geography-daylight.html">两城昼长</a>
+          </nav>
+        </article>
+        <article class="case" data-level="high" data-subject="语文" data-method="evidence" data-tags="高一 高中 语文 探界者 钟扬 叶雨婷 人物通讯 新闻评论 劳动 AI 证据推理">
+          <a class="case-main" href="chinese-craft.html">
+            <img src="case-previews/reading-craft.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">高中 · 语文</p><h2>AI能加快工作，人的判断还重要吗？</h2><p class="case-description">读《“探界者”钟扬》，对照校刊试发记录，写一段有据的短评。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="secondary-voc" data-subject="语文" data-method="evidence" data-tags="中职 职高 一年级 语文 袁隆平 喜看稻菽千重浪 人物通讯 报道 劳动 AI 证据推理">
+          <a class="case-main" href="chinese-field.html">
+            <img src="case-previews/reading-field.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">中职一年级 · 语文</p><h2>AI能写报道，现场还要看什么？</h2><p class="case-description">从袁隆平的田间观察学写人物通讯，核对实训笔记和数据。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="secondary-voc" data-subject="新能源汽车运用与维修" data-method="career" data-tags="中职 700209 新能源汽车 12V 12 V 低压 电源 接点 波形 诊断 岗位实训">
+          <a class="case-main" href="career-lab.html?case=vehicle">
+            <img src="case-previews/career-vehicle.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">中职 · 新能源汽车运用与维修</p><h2>12 V上电失败，故障在哪？</h2><p class="case-description">点击低压测点，冻结波形，区分供电和连接路径问题。</p><span class="enter">打开实训 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="secondary-voc" data-subject="工业机器人技术应用" data-method="career" data-tags="中职 660303 工业机器人 龙门 夹爪 运动轨迹 碰撞 三维 岗位实训">
+          <a class="case-main" href="career-lab.html?case=robot">
+            <img src="case-previews/career-robot.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">中职 · 工业机器人技术应用</p><h2>搬运机器人，怎样越过挡块？</h2><p class="case-description">在三维工位回放轨迹，调整抬升高度和放件角度。</p><span class="enter">打开实训 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="secondary-voc" data-subject="电子商务" data-method="career" data-tags="中职 730701 电子商务 电商 运营 流量 漏斗 退款 毛益 岗位实训">
+          <a class="case-main" href="career-lab.html?case=commerce">
+            <img src="case-previews/career-commerce.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">中职 · 电子商务</p><h2>流量涨了，毛益怎么跌了？</h2><p class="case-description">按渠道对照流量、订单和退款，为下一批调配投放。</p><span class="enter">打开实训 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="vocational" data-subject="智能制造" data-tags="高职 工科 智能制造 机电 PLC 传感器 输送带">
+          <a class="case-main" href="vocational-sorting.html">
+            <img src="case-previews/sorting.webp" alt="" width="720" height="405" loading="lazy">
+            <div class="case-body"><p class="grade">高职 · 智能制造</p><h2>分拣线为什么漏分？</h2><p class="case-description">调带速与延时，读传感器和推杆的时序，再试一轮。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="vocational" data-subject="机电一体化" data-method="xr" data-tags="高职 专科 机电 VR AR XR 三维 传动 装配 试车 验收 岗位实训">
+          <a class="case-main" href="xr-assembly.html">
+            <img src="case-previews/xr-assembly.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">高职 · 机电一体化</p><h2>传动单元装配与验收</h2><p class="case-description">检查定位记号，装配、试车，再用新批次检验判断。</p><span class="enter">打开实训 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="vocational" data-subject="人工智能技术应用" data-method="career" data-tags="高职 510209 人工智能 视觉质检 阈值 混淆矩阵 漏检 误报 人工复检 岗位实训">
+          <a class="case-main" href="career-lab.html?case=ai">
+            <img src="case-previews/career-ai.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">高职 · 人工智能技术应用</p><h2>视觉质检阈值，调到多少才能放行？</h2><p class="case-description">点散点轴调阈值，从错例看漏检、误报和复检负荷。</p><span class="enter">打开实训 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="vocational" data-subject="无人机应用技术" data-method="career" data-tags="高职 460609 无人机 低空 巡检 航线 清障 返航 电量 高度剖面 岗位实训">
+          <a class="case-main" href="career-lab.html?case=drone">
+            <img src="case-previews/career-drone.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">高职 · 无人机应用技术</p><h2>园区巡检，哪条航线能飞回来？</h2><p class="case-description">在虚拟园区比较绕行、净空和返航余量，再做变风复验。</p><span class="enter">打开实训 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="vocational" data-subject="智能物流技术" data-method="career" data-tags="高职 530809 智能物流 仓库 AGV 波次 拣选 队列 热力 路径 准时率 岗位实训">
+          <a class="case-main" href="career-lab.html?case=logistics">
+            <img src="case-previews/career-logistics.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">高职 · 智能物流技术</p><h2>仓库订单换区，车该怎么调？</h2><p class="case-description">回放多车路线和会车排队，按下一波订单重排资源。</p><span class="enter">打开实训 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="历史" data-tags="本科 文科 历史 清明上河图 虹桥 东京梦华录 数字人文">
+          <a class="case-main" href="university-scroll.html">
+            <img src="case-previews/scroll.webp" alt="" width="720" height="405" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 历史学</p><h2>一座“虹桥”能证明什么？</h2><p class="case-description">放大长卷局部，对读文献，写出证据能支持的结论。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case has-modules" data-level="university" data-subject="系统解剖学" data-tags="大学 本科 医学 医学院 解剖 三维 器官 心肺 心脏 肺 肝脏 脾 肾 胸腹 OpenStax">
+          <a class="case-main" href="university-anatomy.html">
+            <img src="case-previews/anatomy.webp" alt="" width="720" height="405" loading="lazy">
+            <div class="case-body"><p class="grade">本科医学 · 系统解剖学</p><h2>胸腹器官三维实验室</h2><p class="case-description">转动心肺、肝脾和双肾，验证器官之间的空间关系。</p><span class="enter">打开课件 →</span></div>
+          </a>
+          <nav class="module-links" aria-label="胸腹器官实验章节">
+            <a href="university-anatomy.html#atlas">器官总览</a>
+            <a href="university-anatomy.html#relations">邻接关系</a>
+            <a href="university-anatomy.html#quiz">定位测验</a>
+          </nav>
+        </article>
+        <article class="case" data-level="university" data-subject="环境设计" data-method="xr" data-tags="本科 大学 设计 建筑 室内 环境设计 策展 VR AR XR 三维 视线 动线 实训">
+          <a class="case-main" href="xr-gallery.html">
+            <img src="case-previews/xr-gallery.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 环境设计</p><h2>展馆动线与视线验证</h2><p class="case-description">走到参观者的观察点，复测标识和通道，修订布展。</p><span class="enter">打开实训 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="统计学" data-method="university-lab" data-tags="本科 理学 统计学 辛普森悖论 加权平均 组别 构成">
+          <a class="case-main" href="career-lab.html?case=uni-stat">
+            <img src="case-previews/uni-stat.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 理学 · 统计学</p><h2>分组都占优，汇总为何落后？</h2><p class="case-description">拖动权重，对照各组率和总体率，追查辛普森反转。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="土木工程" data-method="university-lab" data-tags="本科 工学 土木工程 简支梁 支座 剪力图 弯矩图 结构">
+          <a class="case-main" href="career-lab.html?case=uni-civil">
+            <img src="case-previews/uni-civil.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 工学 · 土木工程</p><h2>载荷往哪放，两端才达标？</h2><p class="case-description">移动虚拟载荷，联动查看支反力、剪力和弯矩。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="农学" data-method="university-lab" data-tags="本科 农学 农学 灌溉 土壤墒情 作物 水量">
+          <a class="case-main" href="career-lab.html?case=uni-agronomy">
+            <img src="case-previews/uni-agronomy.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 农学 · 农学</p><h2>同一池水，怎样分给两块田？</h2><p class="case-description">改变分区配水，看作物根区缺水与水量损失。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="经济学" data-method="university-lab" data-tags="本科 经济学 经济学 需求 价格弹性 收入 经济学">
+          <a class="case-main" href="career-lab.html?case=uni-economics">
+            <img src="case-previews/uni-economics.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 经济学 · 经济学</p><h2>票价降了，收入就会涨吗？</h2><p class="case-description">拖动票价，观察需求曲线和收入面积随价格怎样变化。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="法学" data-method="university-lab" data-tags="本科 法学 法学 合同 电子订单 法律 民法典 证据">
+          <a class="case-main" href="career-lab.html?case=uni-law">
+            <img src="case-previews/uni-law.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 法学 · 法学</p><h2>点击、回执、付款，合同何时成立？</h2><p class="case-description">沿虚拟订单时间轴找提交证据，再换网络中断情境。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="新闻学" data-method="university-lab" data-tags="本科 文学 新闻学 新闻传播 消息源 事实核查 转述 新闻">
+          <a class="case-main" href="career-lab.html?case=uni-journalism">
+            <img src="case-previews/uni-journalism.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 文学 · 新闻学</p><h2>三个账号都在说，算三条证据吗？</h2><p class="case-description">追溯转述链、核对时间地点，再决定信息能否发布。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="预防医学" data-method="university-lab" data-tags="本科 医学 预防医学 筛查 人群 基线 阳性预测值 概率">
+          <a class="case-main" href="career-lab.html?case=uni-health">
+            <img src="case-previews/uni-health.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 医学 · 预防医学</p><h2>筛查阳性，有多少是真阳性？</h2><p class="case-description">在联合频数图中比较两批人群，重算阳性预测值。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="教育技术学" data-method="university-lab" data-tags="本科 教育学 教育技术学 学习科学 教学设计 间隔 取样 教育">
+          <a class="case-main" href="career-lab.html?case=uni-education">
+            <img src="case-previews/uni-education.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 教育学 · 教育技术学</p><h2>练完分数高，过一周还记得吗？</h2><p class="case-description">对照即时和延迟测验，检验怎样评价练习效果。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="视觉传达设计" data-method="university-lab" data-tags="本科 艺术学 视觉传达设计 信息设计 导视 对比度 色彩 视觉">
+          <a class="case-main" href="career-lab.html?case=uni-design">
+            <img src="case-previews/uni-design.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 艺术学 · 视觉传达设计</p><h2>电子导视换底色，还看得清吗？</h2><p class="case-description">边看屏幕导视边调色值，用对比度检验读数。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="university" data-subject="管理科学" data-method="university-lab" data-tags="本科 管理学 管理科学 关键路径 项目管理 进度 甘特图 CPM">
+          <a class="case-main" href="career-lab.html?case=uni-management">
+            <img src="case-previews/uni-management.webp" alt="" width="720" height="330" loading="lazy">
+            <div class="case-body"><p class="grade">本科 · 管理学 · 管理科学</p><h2>加快一项任务，项目就会提前吗？</h2><p class="case-description">点任务节点加急，跟着甘特图重找关键路径。</p><span class="enter">打开课件 →</span></div>
+          </a>
+        </article>
+        <article class="case" data-level="digital-twin" data-subject="智能制造" data-tags="数字孪生 工厂 智能制造 设备 仿真 灌装 封盖 包装 码垛 物流 故障 批次">
+          <a class="case-main" href="digital-twin-factory.html">
+            <img src="case-previews/factory.webp" alt="" width="720" height="360" loading="lazy">
+            <div class="case-body"><p class="grade">数字孪生技术 · 智能制造</p><h2>瓶装饮品智造工厂</h2><p class="case-description">跟踪一批饮品从备料到出库，演练停机、排障和复产。</p><span class="enter">打开工厂 →</span></div>
+          </a>
+        </article>
+      </div>
+      <p class="cases-empty" id="no-case" hidden>这个组合下没有课件。试试换关键词，或清除筛选。</p>
+    </section>
+  </main>
+  <footer class="shell page-foot"><span>制作者：</span><strong>南宁师范大学 杨上影</strong></footer>
+  <script src="subjects-society.js"></script>
+  <script src="subjects-practice.js"></script>
+  <script src="subjects-technology.js"></script>
+  <script src="subjects-music-studio.js"></script>
+  <script src="subjects-art-studio.js"></script>
+  <script src="subjects-film-studio.js"></script>
+  <script src="subject-catalog.js"></script>
+  <script src="course-browser.js"></script>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

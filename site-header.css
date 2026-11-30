@@ -1,0 +1,42 @@
+.site-header {
+  margin: 0;
+  padding: 0;
+  color: #263d34;
+  background: #fbfaf5;
+  border-bottom: 1px solid #d9ded4;
+  font: 14px/1.25 "Microsoft YaHei", sans-serif;
+}
+
+.site-header[inert] { visibility: hidden; }
+
+.site-header .site-header-inner {
+  width: min(calc(100% - 32px), 1240px);
+  min-height: 39px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.site-header .site-brand {
+  display: inline-flex;
+  min-height: 39px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  color: #263d34;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header .site-brand:hover { color: #17654d; text-decoration: underline; text-underline-offset: 3px; }
+.site-header .site-brand:focus-visible { outline: 2px solid #17654d; outline-offset: -2px; border-radius: 4px; }
+.site-header .site-brand img { display: block; width: 24px; height: 24px; }
+.site-header .site-header-context { color: #51665c; text-align: right; font-size: 12px; }
+.site-header .site-open-count { margin-left: auto; white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 480px) {
+  .site-header .site-header-inner { width: calc(100% - 16px); }
+  .site-header .site-header-context { display: none; }
+}

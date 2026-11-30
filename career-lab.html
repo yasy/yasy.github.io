@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>岗位实训｜交互课件案例库</title>
+  <link rel="stylesheet" href="site-header.css">
+  <link rel="stylesheet" href="career-workbench.css">
+  <script defer src="math-garden-renderer.js"></script>
+  <script defer src="career-vehicle.js"></script>
+  <script defer src="career-robot.js"></script>
+  <script defer src="career-commerce.js"></script>
+  <script defer src="career-ai.js"></script>
+  <script defer src="career-drone.js"></script>
+  <script defer src="career-logistics.js"></script>
+  <script defer src="uni-stem-cases.js"></script>
+  <script defer src="uni-humanities-cases.js"></script>
+  <script defer src="uni-health-edu-art-cases.js"></script>
+  <script defer src="uni-management-case.js"></script>
+  <script defer src="career-workbench.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context"></span>
+    </div>
+  </header>
+  <main id="career-lab">
+    <header class="career-heading">
+      <div><p id="lab-profile"></p><h1 id="lab-title">岗位实训</h1></div>
+      <button id="lab-fullscreen" type="button" aria-pressed="false">全屏演示</button>
+    </header>
+    <nav id="lab-jobs" class="career-jobs" aria-label="工况"></nav>
+    <div class="career-grid">
+      <section class="career-scene" aria-label="模拟工作区和回放">
+        <div id="lab-viewport" class="career-viewport">
+          <canvas id="lab-plane" aria-label="模拟工作区"></canvas>
+          <canvas id="lab-space" aria-label="可拖动的三维模拟工作区" hidden></canvas>
+          <span id="lab-mode" class="scene-mode" hidden></span>
+          <button id="lab-view" class="scene-view" type="button" hidden>俯视</button>
+        </div>
+        <div class="transport">
+          <div class="transport-actions">
+            <button id="lab-resume" type="button" disabled>播放回放</button>
+            <button id="lab-step" type="button" disabled>推进 0.5 秒</button>
+            <label>速度<select id="lab-speed"><option value="1">1×</option><option value=".5">0.5×</option></select></label>
+          </div>
+          <div class="transport-clock">
+            <label for="lab-timeline">工况回放</label>
+            <input id="lab-timeline" type="range" min="0" max="100" step=".1" value="0" disabled>
+            <output id="lab-clock" for="lab-timeline" aria-live="off"></output>
+          </div>
+        </div>
+        <section id="lab-results" class="lab-results" aria-label="首轮和本轮记录" hidden>
+          <h2>试做记录</h2>
+          <div id="lab-metrics" class="metrics"></div>
+        </section>
+      </section>
+      <section class="career-task" aria-labelledby="task-title">
+        <h2 id="task-title"></h2>
+        <p id="task-brief"></p>
+        <p id="task-limits" class="task-limits"></p>
+        <div id="lab-prediction"></div>
+        <div id="lab-controls" class="lab-controls"></div>
+        <div class="task-actions">
+          <button id="lab-test" class="primary" type="button">运行试做</button>
+          <button id="lab-reset" type="button">复位参数</button>
+        </div>
+        <p id="lab-feedback" class="lab-feedback" role="status"></p>
+        <div id="lab-review"></div>
+      </section>
+    </div>
+    <details class="career-note"><summary>模型说明</summary><p id="lab-note"></p></details>
+    <footer class="career-credit"><span>制作者：南宁师范大学 杨上影</span><div id="lab-sources"></div></footer>
+    <noscript>请启用 JavaScript，再打开岗位实训。</noscript>
+  </main>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>八大行星｜交互课件案例库</title>
+  <link rel="stylesheet" href="site-header.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.45 "Microsoft YaHei", sans-serif;
+      --ink: #f4f7ff;
+      --muted: #bbccdf;
+      --bg: #070e1a;
+      --plate: #111d30;
+      --rule: #34465e;
+      --warm: #ffdb87;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: var(--bg); }
+    button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
+    a { color: inherit; }
+    .site-header { background: #101b2d; border-color: #30405a; }
+    .site-header .site-brand, .site-header .site-header-context { color: #eff5ff; }
+    .site-header .site-brand:hover { color: var(--warm); }
+    .experience {
+      display: grid; grid-template-rows: auto minmax(275px, 1fr) auto;
+      gap: clamp(.55rem, 1.1vw, 1rem);
+      width: min(100%, 102rem); min-height: calc(100dvh - 80px);
+      margin: auto; padding: clamp(.55rem, 1.3vw, 1.2rem);
+      background: var(--bg);
+    }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: .55rem; }
+    .bar > h1 { margin: 0; font-size: clamp(1.26rem, 2.1vw, 1.8rem); font-weight: 700; }
+    .bar-controls, .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+    .control {
+      min-height: 44px; border: 1px solid var(--rule); border-radius: .7rem; padding: .48rem .83rem;
+      color: var(--ink); background: #142336; font-size: .94rem; font-weight: 700;
+    }
+    .control:hover { background: #233b59; }
+    .control:disabled { opacity: .62; cursor: default; }
+    .control.primary { background: var(--warm); color: #262013; border-color: var(--warm); }
+    .control.primary:hover { background: #ffe6a7; }
+    .stage {
+      --accent: #8bd9ff;
+      position: relative; isolation: isolate; overflow: hidden;
+      border: 1px solid #293e58; border-radius: 1.1rem; min-height: 0;
+      background: #0a1425 url("planet-assets/stars.jpg") center 45% / cover;
+    }
+    .stage::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(90deg, #050c17f2 0%, #081321e5 27%, #0b192c9f 65%, #080f207d),
+        linear-gradient(0deg, #051020ca, transparent 48%, #0711239c);
+    }
+    .stage.overview::before { background: linear-gradient(180deg, #060b1696, #08152273 28%, #08142473 65%, #070d18cb),
+        radial-gradient(ellipse at 42% 50%, #09162891, #060c18df 88%), #102b5156; }
+    .experience:has(.stage.overview) { grid-template-rows: auto minmax(min-content, 1fr); }
+    .system-view { min-height: 100%; display: grid; grid-template-rows: auto minmax(250px, 1fr) auto; }
+    .system-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .45rem .8rem;
+      padding: clamp(.68rem, 1.8vw, 1.55rem) clamp(.65rem, 2.7vw, 2.45rem) .25rem;
+    }
+    .system-head .system-title { margin: 0; font-size: clamp(1.6rem, 3.6vw, 3.3rem); }
+    .system-head .caption { margin: .19rem 0 0; }
+    .comparison-modes {
+      display: flex; gap: .25rem; padding: .18rem;
+      border: 1px solid #566a8a; border-radius: .76rem; background: #0b1625e8;
+    }
+    .comparison-modes .control { border-color: transparent; background: transparent; }
+    .comparison-modes .control:hover { background: #243755; }
+    .comparison-modes .control[aria-pressed="true"] { background: var(--warm); color: #241d12; }
+    .system-map { position: relative; margin: 0 clamp(.45rem, 1.4vw, 1rem); }
+    .system-pin {
+      position: absolute; left: var(--x, 0px); top: var(--y, 0px); transform: translate(-50%, -50%);
+      width: max(44px, var(--art-diameter, 0px)); height: max(44px, var(--body-diameter, 0px));
+      padding: 0; border: 0; border-radius: .52rem; background: transparent; color: var(--ink); font-weight: 700;
+    }
+    .system-pin:not(button) { width: var(--body-diameter, 0px); height: var(--body-diameter, 0px); pointer-events: none; }
+    .system-pin canvas, .system-pin .sun-disk {
+      position: absolute; display: block; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+      width: var(--art-diameter, 0px); height: var(--art-diameter, 0px); pointer-events: none;
+    }
+    .system-pin .sun-disk {
+      width: var(--body-diameter, 0px); height: var(--body-diameter, 0px); border-radius: 50%;
+      outline: 1px solid #ffbe6974; outline-offset: -1px; box-shadow: 0 0 1.15rem #ffb84238;
+    }
+    .system-pin span {
+      display: block; position: absolute; top: calc(50% + var(--label-offset, 0px)); left: 50%; transform: translateX(-50%);
+      padding: .14rem .36rem; border: 1px solid #62779c77; border-radius: .3rem; line-height: 1.34;
+      color: #f4f7ff; background: #0a1328eb;
+      white-space: nowrap; font-size: clamp(.77rem, 1.2vw, 1rem);
+    }
+    .system-pin:not(button) span { border-color: #eeb8667d; color: #ffe7a2; }
+    button.system-pin:not([data-planet="saturn"])::before {
+      content: ""; position: absolute; left: 50%;
+      top: calc(50% + var(--body-diameter, 0px) / 2 + 2px);
+      width: 1px; height: max(0px, calc(var(--label-offset, 0px) - var(--body-diameter, 0px) / 2 - 2px));
+      background: #b9cdec80; pointer-events: none;
+    }
+    .system-pin:hover span, .system-pin:focus-visible span { border-color: var(--warm); color: var(--warm); }
+    .system-pin.visited span::after {
+      content: ""; position: absolute; inset: -.2rem -.2rem auto auto; width: .38rem; height: .38rem;
+      border-radius: 50%; background: #9cdec1;
+    }
+    .system-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: .5rem clamp(.65rem, 2.7vw, 2.45rem) clamp(.6rem, 1.8vw, 1.4rem); gap: .4rem; }
+    .system-foot .action-row { margin-top: 0; }
+    .scale-note { font-size: .77rem; color: #dae6fa; margin: 0; }
+    .trip-progress { color: #c3efd9; font-size: .8rem; margin: 0; }
+    .planet-view { min-height: 100%; display: grid; grid-template-columns: minmax(190px, 36%) minmax(0, 1fr); }
+    .back-system { color: #dcecff; font-size: .87rem; padding-inline: .64rem; }
+    .copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: .54rem; padding: clamp(1rem, 3.8vw, 4rem); min-width: 0; }
+    .copy > * { margin: 0; }
+    .story-index { color: var(--accent); font-size: clamp(.92rem, 1.35vw, 1.2rem); font-weight: 700; }
+    .planet-size { color: #ffe6a3; font-size: clamp(.82rem, 1.26vw, 1.03rem); }
+    .stage h2 { font-size: clamp(2.5rem, 6.25vw, 6.75rem); line-height: 1.1; letter-spacing: .035em; }
+    .caption { color: var(--muted); font-size: clamp(1rem, 1.7vw, 1.45rem); font-weight: 600; }
+    .action-row { margin-top: .32rem; }
+    .action-row .control { min-height: clamp(45px, 5.6vh, 56px); }
+    .object { position: relative; min-height: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .planet-view:not([hidden]) .object { animation: arrive .28s ease-out both; }
+      @keyframes arrive {
+        from { opacity: .35; transform: scale(.93); }
+        to { opacity: 1; transform: none; }
+      }
+    }
+    .planet-model, .planet-picture { position: absolute; width: 100%; height: 100%; inset: 0; display: block; }
+    .planet-model { cursor: grab; touch-action: none; outline-offset: -5px !important; }
+    .planet-model:active { cursor: grabbing; }
+    .planet-picture { object-fit: contain; pointer-events: none; }
+    .stage.picking .planet-model, .stage.picking .planet-picture, .stage.picking .tip { visibility: hidden; }
+    .tip { position: absolute; right: .86rem; bottom: .6rem; margin: 0; color: #c0d2ea; font-size: .81rem; pointer-events: none; }
+    .deck { border: 1px solid var(--rule); border-radius: 1rem; background: var(--plate); padding: .47rem .58rem .55rem; }
+    .deck-label { margin: 0 0 .33rem; display: flex; align-items: center; gap: .42rem; color: var(--muted); font-size: .9rem; }
+    .sun { width: .83rem; height: .83rem; border-radius: 50%; background: #ffc35d; box-shadow: 0 0 .6rem #ffbb6599; }
+    .planets { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .4rem; }
+    .planet-choice {
+      display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: .16rem;
+      min-height: 72px; padding: .23rem .1rem .35rem; border: 1px solid transparent; border-radius: .74rem;
+      background: #192940; color: var(--ink); font-size: clamp(.83rem, 1.48vw, 1.1rem); font-weight: 700;
+    }
+    .planet-choice:hover { background: #263c59; }
+    .planet-choice[aria-pressed="true"] { color: #ffe6a3; border-color: #fac76c; background: #2c3550; }
+    .planet-choice canvas { display: block; height: clamp(40px, 8vh, 76px); max-width: 100%; object-fit: contain; }
+    .planet-choice.correct { border-color: #9ddbc0; box-shadow: inset 0 0 0 1px #9ddbc0; }
+    .progress { display: flex; gap: .55rem; align-items: center; list-style: none; padding: 0; }
+    .progress li { width: .64rem; height: .64rem; border-radius: 50%; border: 1px solid #a4b5d1; }
+    .progress .current { background: var(--warm); border-color: var(--warm); }
+    .progress .passed { background: #a2dec4; border-color: #a2dec4; }
+    .stage.mission h2 { font-size: clamp(1.7rem, 4vw, 3.7rem); letter-spacing: 0; }
+    .status { color: #ffe3a9; font-size: clamp(.96rem, 1.6vw, 1.22rem); min-block-size: 1.5em; }
+    .status.success { color: #a2dec4; }
+    .page-foot { max-width: 102rem; margin: auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem .6rem; padding: .3rem 1.2rem .58rem; color: var(--muted); font-size: .78rem; }
+    .page-foot div { display: flex; flex-wrap: wrap; gap: .25rem .68rem; }
+    .page-foot a { text-underline-offset: .19em; }
+    .fullscreen-mode { width: 100%; min-height: 100dvh; height: 100dvh; max-width: none; overflow: auto; overscroll-behavior: contain; }
+    .fullscreen-fallback { position: fixed; inset: 0; z-index: 20; }
+    body.fallback-open { overflow: hidden; }
+    @media (max-width: 680px) {
+      .experience { gap: .45rem; grid-template-rows: auto minmax(238px, 1fr) auto; }
+      .bar .control { padding-inline: .52rem; font-size: .83rem; }
+      .stage { border-radius: .85rem; }
+      .planet-view { grid-template-columns: minmax(125px, 43%) minmax(0, 1fr); }
+      .copy { padding: .65rem; gap: .35rem; }
+      .stage h2 { font-size: clamp(1.94rem, 6.5vw, 3rem); }
+      .stage.mission h2 { font-size: clamp(1.42rem, 5vw, 2.1rem); }
+      .caption, .status { font-size: .88rem; }
+      .action-row .control { font-size: .8rem; padding-inline: .46rem; }
+      .deck { padding: .35rem; }
+      .deck-label { margin-bottom: .25rem; }
+      .planets { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; }
+      .planet-choice { min-height: 61px; }
+      .planet-choice canvas { height: clamp(34px, 6.3vh, 47px); }
+      .tip { font-size: .72rem; right: .38rem; bottom: .45rem; }
+    }
+    @media (max-width: 645px) {
+      .system-view { grid-template-rows: auto minmax(335px, 1fr) auto; }
+      .system-head .caption { font-size: .85rem; }
+      .comparison-modes .control { padding-inline: .44rem; font-size: .81rem; }
+      .system-foot { padding-top: .3rem; }
+    }
+    @media (max-height: 490px) and (orientation: landscape) {
+      .experience { grid-template-rows: auto minmax(178px, 1fr) auto; }
+      .planet-choice { min-height: 57px; }
+      .planet-choice canvas { height: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">幼儿园 · 科学</span>
+    </div>
+  </header>
+  <main id="experience" class="experience">
+    <div class="bar">
+      <h1>八大行星</h1>
+      <div class="bar-controls">
+        <button id="sound-toggle" class="control" type="button" aria-pressed="true">声音开</button>
+        <button id="fullscreen-toggle" class="control" type="button" aria-pressed="false">全屏演示</button>
+      </div>
+    </div>
+  <section class="stage overview" aria-labelledby="system-title">
+      <div id="system-view" class="system-view">
+        <div class="system-head">
+          <div>
+            <h2 id="system-title" class="system-title">太阳系</h2>
+            <p class="caption">点一颗行星，飞近看看。</p>
+          </div>
+          <div class="comparison-modes" role="group" aria-label="对照范围">
+            <button id="compare-all" class="control" type="button" aria-pressed="true">太阳和行星</button>
+            <button id="compare-planets" class="control" type="button" aria-pressed="false">只看行星</button>
+          </div>
+        </div>
+        <div id="system-map" class="system-map" role="group" data-comparison="system" aria-label="太阳和八颗行星的直径对照" aria-describedby="scale-note">
+          <div class="system-pin" id="system-sun"><img class="sun-disk" src="planet-assets/sun.jpg" alt=""><span>太阳 · 约 109 个地球宽</span></div>
+        </div>
+        <div class="system-foot">
+          <div class="action-row">
+            <button id="listen-intro" class="control primary" type="button">听导览</button>
+            <button id="start-mission" class="control" type="button">找一找</button>
+          </div>
+          <p id="trip-progress" class="trip-progress" role="status" hidden></p>
+          <p id="scale-note" class="scale-note">直径按同一比例绘制，间距为示意。</p>
+        </div>
+      </div>
+      <div id="planet-view" class="planet-view" hidden>
+      <div class="copy">
+        <button id="back-system" class="control back-system" type="button">← 太阳系</button>
+        <p class="story-index" id="planet-order"></p>
+        <p class="planet-size" id="planet-size" hidden></p>
+        <ol class="progress" id="mission-progress" aria-label="游戏进度" hidden><li></li><li></li><li></li></ol>
+        <h2 id="focus-title"></h2>
+        <p class="caption" id="planet-caption"></p>
+        <p class="status" id="mission-feedback" role="status" hidden></p>
+        <div class="action-row">
+          <button id="listen" class="control primary" type="button">听一听</button>
+          <button id="mission-toggle" class="control" type="button">找一找</button>
+          <button id="mission-next" class="control primary" type="button" hidden>下一题</button>
+        </div>
+      </div>
+      <div class="object">
+        <canvas id="planet-model" class="planet-model" tabindex="0" aria-label="地球三维模型" aria-describedby="turn-tip" hidden></canvas>
+        <canvas id="planet-picture" class="planet-picture" width="440" height="440" role="img" aria-label="地球示意图"></canvas>
+        <p id="turn-tip" class="tip" hidden>拖动转一转</p>
+      </div>
+      </div>
+    </section>
+    <nav id="planet-deck" class="deck" aria-label="按离太阳从近到远排列的八大行星" hidden>
+      <p class="deck-label"><span class="sun" aria-hidden="true"></span>从太阳出发 · 放大图标</p>
+      <div id="planet-choices" class="planets"></div>
+    </nav>
+    <audio id="voice" preload="none"></audio>
+  </main>
+  <footer class="page-foot">
+    <span>制作者：南宁师范大学 杨上影</span>
+    <div>
+      <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html" target="_blank" rel="noopener">NASA 太阳直径</a>
+      <a href="https://science.nasa.gov/solar-system/planets/planet-sizes-and-locations-in-our-solar-system/" target="_blank" rel="noopener">NASA 行星直径</a>
+      <a href="planet-assets/sources.md">图像与配音来源</a>
+      <a href="https://science.nasa.gov/asset/hubble/hubble-sweeps-field/" target="_blank" rel="noopener">星场影像：NASA, ESA, A. Calamida and K. Sahu (STScI), and the SWEEPS Science Team</a>
+      <a href="https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/" target="_blank" rel="noopener">木星贴图：NASA/JPL/Space Science Institute</a>
+    </div>
+  </footer>
+  <script src="math-garden-renderer.js"></script>
+  <script src="planet-textures.js"></script>
+  <script src="planets.js"></script>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>立体几何实验室</title>
+  <link rel="stylesheet" href="site-header.css">
+  <style>
+    :root {
+      --font: "Microsoft YaHei", sans-serif;
+      --paper: #f2f4f0;
+      --card: #fbfcf8;
+      --ink: #20393b;
+      --muted: #465f61;
+      --line: #c8d4cf;
+      --green: #255747;
+      --soft: #e6efea;
+      --screen: #142b35;
+      --chalk: #eff7ef;
+      color: var(--ink);
+      background: var(--paper);
+      font: 15px/1.5 var(--font);
+    }
+    *,*::before,*::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body,p,h1,h2,h3,ol,figure,fieldset { margin: 0; }
+    button,input,select { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    button:disabled { cursor: default; }
+    a { color: var(--green); }
+    :focus-visible { outline: 3px solid #0c6e64; outline-offset: 2px; }
+    h1,h2,h3 { line-height: 1.25; }
+    h1 { font-size: clamp(1.55rem,3.8vw,2.65rem); letter-spacing: -.03em; }
+    h2 { font-size: 1.22rem; }
+    h3 { font-size: 1rem; }
+    .shell { width: min(calc(100% - 2rem), 78rem); margin-inline: auto; }
+    .intro { padding: .66rem 0 .55rem; }
+    .intro p { color: var(--muted); margin-top: .3rem; font-size: .91rem; }
+    .lesson-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35rem .6rem; margin-bottom: .55rem; }
+    .chapters { display: flex; flex: 1; gap: .35rem; }
+    .chapter-link,.btn {
+      display: inline-flex; justify-content: center; align-items: center;
+      min-height: 44px; padding: .24rem .62rem; border: 1px solid var(--line); border-radius: .45rem;
+      color: var(--ink); background: #f8fbf6; text-decoration: none; font-size: .91rem; font-weight: 700;
+    }
+    .chapter-link[aria-current],.btn[aria-pressed="true"],.primary { color: #fafff9; background: var(--green); border-color: var(--green); }
+    .chapter-link:not([aria-current]):hover,.btn:not([aria-pressed="true"]):not(.primary):not(:disabled):hover { background: var(--soft); }
+    .primary:hover:not(:disabled) { background: #154537; }
+    .btn:disabled { color: #536362; background: #e6ebe7; border-color: #d3dcd6; }
+    .layout { display: grid; grid-template-columns: minmax(0,1.56fr) minmax(275px,1fr); align-items: start; gap: .65rem; }
+    .stage {
+      min-width: 0; color: var(--chalk); background: var(--screen); border: 1px solid #263f47;
+      border-radius: .9rem; overflow: hidden; box-shadow: 0 5px 14px #20393b17;
+    }
+    .stage-head,.stage-foot { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .22rem .54rem; padding: .45rem .65rem; }
+    .stage-head { border-bottom: 1px solid #35515d; }
+    .stage-head h2 { font-size: 1.14rem; }
+    .stage-tag { color: #c6e2d8; font-size: .81rem; }
+    .artwork { position: relative; background: radial-gradient(ellipse at 52% 43%, #35545b 0%, #203f4c 48%, #102630 100%); }
+    canvas { display: block; width: 100%; height: clamp(280px, 40vw, 515px); cursor: grab; touch-action: none; }
+    canvas:active { cursor: grabbing; }
+    canvas:focus-visible { outline-offset: -4px; outline-color: #a6edce; }
+    .stage-foot { border-top: 1px solid #35515d; font-size: .8rem; color: #d2e5df; }
+    .camera { display: flex; align-items: center; gap: .28rem; flex-wrap: wrap; }
+    .camera .btn { min-width: 44px; padding-inline: .5rem; color: #e7f3ed; background: #253f4c; border-color: #55727a; }
+    .camera .btn:hover:not(:disabled) { background: #395867; }
+    .canvas-status { min-height: 1.35em; font-size: .8rem; color: #caf0dd; }
+    .lesson-panel { min-width: 0; padding: clamp(.68rem,1.5vw,1.1rem); border: 1px solid var(--line); border-radius: .9rem; background: var(--card); }
+    .chapter { display: grid; gap: .62rem; }
+    .hint { color: var(--muted); font-size: .87rem; }
+    .group { padding: 0; border: 0; min-width: 0; }
+    .group legend,.field-title { color: var(--ink); font-weight: 700; margin-bottom: .24rem; }
+    .control-row { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; }
+    .control-row .btn { min-width: 44px; }
+    .check { display: inline-flex; gap: .35rem; min-height: 44px; align-items: center; font-size: .88rem; }
+    .check input { width: 1.07rem; height: 1.07rem; margin: 0; accent-color: var(--green); }
+    .task { display: grid; gap: .42rem; min-width: 0; padding: .66rem; background: #edf3ed; border: 1px solid #d1e1d5; border-radius: .63rem; }
+    .fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .32rem; }
+    .fields label { display: grid; gap: .18rem; font-size: .85rem; font-weight: 700; }
+    input[type="number"],select { width: 100%; min-width: 0; min-height: 44px; padding: .37rem .48rem; border: 1px solid #92a9a0; border-radius: .4rem; background: #fcfefb; color: var(--ink); }
+    input[type="range"] { width: 100%; height: 44px; display: block; margin: 0; accent-color: var(--green); }
+    .range-label { display: flex; justify-content: space-between; align-items: center; gap: .25rem; font-weight: 700; }
+    .range-label output { color: var(--green); font-variant-numeric: tabular-nums; }
+    .feedback { color: #1c4f3e; font-size: .9rem; }
+    .feedback[data-state="retry"] { color: #7d421c; }
+    .feedback:empty { display: none; }
+    .detail-note { font-size: .87rem; color: var(--muted); }
+    .detail-note summary { color: var(--green); cursor: pointer; min-height: 36px; align-content: center; }
+    .diagram-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .28rem; }
+    .diagram { padding: .28rem; background: #f6faf4; border: 1px solid var(--line); border-radius: .34rem; text-align: center; }
+    .diagram figcaption { font-size: .76rem; font-weight: 700; }
+    .diagram-grid { display: grid; grid-template-columns: repeat(3,1fr); margin: .22rem auto; max-width: 4.16rem; aspect-ratio: 1; }
+    .diagram-grid span { border: 1px solid #d7e1d9; background: #fffefa; }
+    .diagram-grid .filled { background: #629d88; border-color: #41806d; }
+    .diagram-comparison { display: grid; gap: .36rem; }
+    .diagram-comparison h3 { font-size: .89rem; }
+    .presentation { padding: .45rem clamp(.48rem,1.8vw,1.4rem) .9rem; overflow: auto; overscroll-behavior: contain; background: var(--paper); }
+    .presentation .lesson-head { position: sticky; top: -.46rem; z-index: 5; padding-block: .25rem; background: var(--paper); }
+    .presentation canvas { height: clamp(290px,calc(100dvh - 157px),765px); }
+    .fixed-presentation { position: fixed; inset: 0; z-index: 18; }
+    body.fallback-presentation { overflow: hidden; }
+    .page-foot { color: var(--muted); margin-top: .75rem; padding: .65rem 0 1rem; border-top: 1px solid var(--line); font-size: .84rem; }
+    @media (max-width: 695px) {
+      .shell { width: calc(100% - 1rem); }
+      .layout { grid-template-columns: minmax(0,1fr); }
+      .lesson-head { gap: .3rem; }
+      .chapters { gap: .22rem; justify-content: stretch; }
+      .chapter-link { flex: 1; padding-inline: .28rem; font-size: .83rem; }
+      #fullscreen-toggle { font-size: .8rem; padding-inline: .35rem; }
+      canvas { height: clamp(230px, 61vw, 340px); }
+      .presentation canvas { height: clamp(220px,46dvh,390px); }
+      .stage-foot .hint { font-size: .74rem; }
+    }
+    @media (max-width: 360px) { .chapter-link { font-size: .76rem; } .stage-foot { padding-inline: .42rem; } }
+  </style>
+  <script defer src="math-solids.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">初中数学 · 空间图形</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="intro">
+      <h1>立体几何实验室</h1>
+      <p>转动棱柱、折叠纸片、换向看积木。每章用模型核对一个判断。</p>
+    </header>
+
+    <div id="workbench" aria-label="立体几何互动实验室">
+      <div class="lesson-head">
+        <nav class="chapters" aria-label="实验章节">
+          <a class="chapter-link" href="#prism" data-chapter="prism" aria-current="page">棱柱计数</a>
+          <a class="chapter-link" href="#net" data-chapter="net">展开折叠</a>
+          <a class="chapter-link" href="#views" data-chapter="views">积木三视图</a>
+        </nav>
+        <button id="fullscreen-toggle" type="button" class="btn">全屏演示</button>
+      </div>
+
+      <div class="layout">
+        <figure class="stage" id="geometry-stage" aria-labelledby="model-title">
+          <figcaption class="stage-head"><h2 id="model-title">六棱柱</h2><span class="stage-tag" id="model-mode">立体视角</span></figcaption>
+          <div class="artwork"><canvas id="geometry-canvas" tabindex="0" aria-label="六棱柱，可以旋转" aria-describedby="camera-help"></canvas></div>
+          <div class="stage-foot">
+            <div class="camera" role="group" aria-label="模型视角">
+              <button type="button" class="btn" data-rotate="-1" aria-label="向左转">↶</button>
+              <button type="button" class="btn" data-rotate="1" aria-label="向右转">↷</button>
+              <button type="button" class="btn" data-zoom="-1" aria-label="缩小模型">−</button>
+              <button type="button" class="btn" data-zoom="1" aria-label="放大模型">+</button>
+              <button type="button" class="btn" id="reset-camera">复位</button>
+            </div>
+            <p id="camera-help">拖动画面旋转，方向键也可操作。</p>
+            <p class="canvas-status" id="model-selection" role="status" hidden></p>
+          </div>
+        </figure>
+
+        <div class="lesson-panel">
+          <section class="chapter" id="chapter-prism" aria-labelledby="prism-title">
+            <h2 id="prism-title">数清一座棱柱</h2>
+            <p class="hint">改变底面边数，转动模型，留意哪些棱被面挡住了。</p>
+            <fieldset class="group">
+              <legend>底面边数</legend>
+              <div class="control-row" id="prism-sides">
+                <button type="button" class="btn" data-sides="3" aria-pressed="false">3</button><button type="button" class="btn" data-sides="4" aria-pressed="false">4</button><button type="button" class="btn" data-sides="5" aria-pressed="false">5</button><button type="button" class="btn" data-sides="6" aria-pressed="true">6</button><button type="button" class="btn" data-sides="7" aria-pressed="false">7</button><button type="button" class="btn" data-sides="8" aria-pressed="false">8</button>
+              </div>
+            </fieldset>
+            <fieldset class="group">
+              <legend>标出要数的部分</legend>
+              <div class="control-row">
+                <button type="button" class="btn" data-part="vertex" aria-pressed="false">顶点</button><button type="button" class="btn" data-part="edge" aria-pressed="true">棱</button><button type="button" class="btn" data-part="face" aria-pressed="false">面</button>
+              </div>
+              <label class="check"><input type="checkbox" id="hidden-edges" checked>用虚线画被挡住的棱</label>
+            </fieldset>
+            <form class="task" id="prism-form">
+              <h3 id="prism-task-title">填出六棱柱的计数</h3>
+              <div class="fields">
+                <label>顶点 V <input id="vertices" type="number" min="1" max="99" inputmode="numeric" required></label>
+                <label>棱 E <input id="edges" type="number" min="1" max="99" inputmode="numeric" required></label>
+                <label>面 F <input id="faces" type="number" min="1" max="99" inputmode="numeric" required></label>
+              </div>
+              <button class="btn primary" type="submit">核对计数</button>
+              <p id="prism-feedback" class="feedback" role="status"></p>
+            </form>
+            <details class="detail-note"><summary>卡住了，看一个线索</summary><p>先数一个底面，再想另一个底面，以及连接两底的侧棱和侧面。</p></details>
+          </section>
+
+          <section class="chapter" id="chapter-net" aria-labelledby="net-title" hidden>
+            <h2 id="net-title">把纸片折成立方体</h2>
+            <p class="hint">以 A 面为底，先猜对面。拖进度条，看沿公共边转动的纸片。</p>
+            <fieldset class="group">
+              <legend>选择展开图</legend>
+              <div class="control-row"><button class="btn" type="button" data-net="line" aria-pressed="true">展开图甲</button><button class="btn" type="button" data-net="turn" aria-pressed="false">展开图乙</button></div>
+            </fieldset>
+            <div>
+              <label for="fold" class="range-label">折叠进度 <output for="fold" id="fold-output">0%</output></label>
+              <input type="range" id="fold" min="0" max="100" value="0" step="1">
+              <div class="control-row"><button class="btn" type="button" id="unfold-net">摊平</button><button class="btn" type="button" id="half-net">折到一半</button><button class="btn" type="button" id="close-net">折完整</button></div>
+            </div>
+            <form class="task" id="net-form">
+              <h3>折好后，哪个面与 A 面相对？</h3>
+              <select id="net-answer" aria-label="与 A 面相对的面" required><option value="">请选择</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select>
+              <button class="btn primary" type="submit">核对相对面</button>
+              <p class="feedback" id="net-feedback" role="status"></p>
+            </form>
+            <details class="detail-note"><summary>卡住了，看一个线索</summary><p>相对的两个面平行，并且没有公共棱。放平时挨着 A 的面会成为侧面。</p></details>
+          </section>
+
+          <section class="chapter" id="chapter-views" aria-labelledby="views-title" hidden>
+            <h2 id="views-title">从三个方向看积木</h2>
+            <p class="hint">从前方看主视图，从左方看左视图，从上方看俯视图。换一组搭法试试。</p>
+            <fieldset class="group"><legend>选择搭法</legend><div class="control-row"><button class="btn" type="button" data-stack="a" aria-pressed="true">搭法甲</button><button class="btn" type="button" data-stack="b" aria-pressed="false">搭法乙</button></div></fieldset>
+            <fieldset class="group"><legend>观察方向</legend><div class="control-row"><button class="btn" type="button" data-view="space" aria-pressed="true">立体</button><button class="btn" type="button" data-view="front" aria-pressed="false">主视</button><button class="btn" type="button" data-view="left" aria-pressed="false">左视</button><button class="btn" type="button" data-view="top" aria-pressed="false">俯视</button></div></fieldset>
+            <form class="task" id="views-form">
+              <h3>只看俯视图，能断定这两组搭法相同吗？</h3>
+              <select id="views-answer" aria-label="两组搭法是否相同" required><option value="">请选择</option><option value="yes">能，俯视图能看出每列高度</option><option value="no">不能，还需要比较高度</option></select>
+              <button class="btn primary" type="submit">核对两组视图</button>
+              <p class="feedback" id="views-feedback" role="status"></p>
+              <div class="diagram-comparison" id="views-evidence" hidden></div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+    <footer class="page-foot">制作者：南宁师范大学 杨上影</footer>
+  </main>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

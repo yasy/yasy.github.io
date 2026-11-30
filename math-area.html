@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>同样的围栏，能围多大？</title>
+  <link rel="stylesheet" href="site-header.css">
+  <style>
+    :root {
+      --paper: #f7f1e7;
+      --panel: #fffdf8;
+      --ink: #2d211d;
+      --muted: #66564e;
+      --line: #decfc0;
+      --terracotta: #9f3c25;
+      --terracotta-dark: #7c2c1c;
+      --warm: #f7dfcf;
+      --font: "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--font);
+      line-height: 1.5;
+      accent-color: var(--terracotta);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    a { color: var(--terracotta-dark); text-underline-offset: .2em; }
+    a:hover { color: var(--ink); }
+    button, input, select { font: inherit; }
+    :focus-visible { outline: 3px solid #18675e; outline-offset: 4px; }
+    p { margin: 0; }
+    h1, h2, h3 { line-height: 1.22; margin: 0; }
+    h2 { font-size: 1.26rem; }
+    h3 { font-size: 1.04rem; }
+    button { min-height: 44px; cursor: pointer; }
+    button:disabled { cursor: default; }
+
+    .shell { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+    .hero { padding-block: .55rem .38rem; }
+    .hero h1 { font-size: clamp(1.25rem, 2.85vw, 1.76rem); letter-spacing: -.03em; }
+    .hero p { font-size: .89rem; margin-top: .28rem; }
+    .lab-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .65rem;
+      padding-block: .35rem;
+      margin-bottom: .5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .presentation-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+    .presentation-actions a, #fullscreen-toggle {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: .35rem .65rem;
+      border-radius: .5rem;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--terracotta-dark);
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: .86rem;
+    }
+    .presentation-actions a:hover, #fullscreen-toggle:hover { background: var(--warm); }
+    .presentation-actions a { text-decoration: none; }
+    .full-jump { display: none !important; }
+    .is-presenting .full-jump { display: inline-flex !important; }
+    .is-presenting #fullscreen-toggle { background: var(--terracotta-dark); border-color: var(--terracotta-dark); color: var(--panel); }
+    .is-presenting #fullscreen-toggle:hover { background: #632215; }
+    .is-presenting {
+      overflow: auto;
+      overscroll-behavior: contain;
+      scroll-padding-top: 5rem;
+      padding: 0 clamp(.55rem, 1.55vw, 1.4rem) 1rem;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    .is-presenting .lab-toolbar { position: sticky; top: 0; z-index: 3; background: var(--paper); padding-block: .45rem; }
+    .is-presenting .view-controls button { min-height: 44px; }
+    .is-presenting .records-actions a { display: inline-flex; align-items: center; min-height: 44px; }
+    .is-presenting .scene { height: clamp(17rem, calc(100dvh - 14.75rem), 65rem); }
+    .is-presenting .plot { --unit: min(7.1cqw, 6.5dvh, 4.75rem); min-height: clamp(17rem, calc(100dvh - 14.75rem), 65rem); }
+    .is-presenting .slider input { height: 44px; }
+    .fullscreen-fallback { position: fixed; inset: 0; z-index: 15; }
+    body.fallback-open { overflow: hidden; }
+    .steps {
+      padding: 0;
+      margin: 0;
+      flex: 1;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .steps li { padding: .46rem .65rem; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .steps [aria-current="step"] { color: var(--terracotta-dark); border-color: var(--terracotta); font-weight: 700; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(16.5rem, 1fr); gap: .65rem; scroll-margin-block: .5rem; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1.05rem; }
+    .plan, .control, .records, .conclusion { padding: clamp(.7rem, 1.65vw, 1.15rem); }
+    .plan { display: flex; flex-direction: column; gap: .48rem; container-type: inline-size; }
+    .view-controls { display: flex; gap: .3rem; align-items: center; flex-wrap: wrap; }
+    .view-controls button {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      background: #fffdf8;
+      color: var(--ink);
+      padding: .32rem .62rem;
+      font: .8rem var(--font);
+      touch-action: manipulation;
+    }
+    .view-controls button[aria-pressed="true"] { background: var(--terracotta-dark); color: #fffdf8; border-color: var(--terracotta-dark); }
+    .view-controls button:hover:not([aria-pressed="true"]) { background: var(--warm); }
+    .camera-tools { display: flex; gap: .25rem; margin-inline-start: auto; }
+    .camera-tools button { min-width: 36px; padding-inline: .38rem; }
+    .camera-tools button:disabled { opacity: .55; }
+    .is-presenting .camera-tools button { min-width: 44px; }
+    .scene {
+      position: relative;
+      height: clamp(14.75rem, 27vw, 23rem);
+      border: 1px solid #c5d2b9;
+      border-radius: .7rem;
+      background: radial-gradient(ellipse at 50% 29%, #f2f1d6 3%, #e9edd6 40%, #d5e2ca 100%);
+      overflow: hidden;
+    }
+    .scene canvas { display: block; width: 100%; height: 100%; }
+    #garden-webgl { position: absolute; inset: 0; pointer-events: none; }
+    #garden-scene { position: relative; touch-action: none; cursor: grab; }
+    .scene canvas:active { cursor: grabbing; }
+    .scene canvas:focus-visible { outline-offset: -4px; }
+    .scene-size {
+      position: absolute;
+      z-index: 1;
+      color: #294a3a;
+      background: #f7f6e8e8;
+      border: 1px solid #aebca3;
+      padding: .27rem .55rem;
+      border-radius: .34rem;
+      pointer-events: none;
+      font: .76rem var(--font);
+    }
+    .scene-size { top: .65rem; right: .65rem; }
+    .scene-help { color: var(--muted); font-size: .87rem; }
+    .plan-heading, .records-heading, .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: .45rem 1rem;
+    }
+    .fixed-perimeter { font-size: .88rem; font-weight: 700; color: var(--terracotta-dark); }
+    .plan-key { font-size: .94rem; color: var(--muted); }
+    .plan-key::before {
+      content: "";
+      display: inline-block;
+      width: .8rem;
+      height: .8rem;
+      background: #e8b18e;
+      border: 1px solid var(--terracotta);
+      vertical-align: -.04rem;
+      margin-right: .4rem;
+    }
+    .plot {
+      --unit: min(7.1cqw, 2.45rem);
+      --plot-grid: #e9d9c9;
+      min-height: calc(6 * var(--unit) + 4.5rem);
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 2.7rem 1rem 1.2rem 2.6rem;
+      border-radius: .65rem;
+      border: 1px solid #eadaca;
+      background-color: #f8eddf;
+      background-image: radial-gradient(var(--plot-grid) 1px, transparent 1px);
+      background-size: .85rem .85rem;
+      color: var(--terracotta-dark);
+    }
+    .garden {
+      --length: 9;
+      --width: 3;
+      position: relative;
+      width: calc(var(--length) * var(--unit));
+      height: calc(var(--width) * var(--unit));
+      background: repeating-linear-gradient(to right, transparent 0 calc(var(--unit) - 1px), #b7654c calc(var(--unit) - 1px) var(--unit)),
+                  repeating-linear-gradient(to bottom, transparent 0 calc(var(--unit) - 1px), #b7654c calc(var(--unit) - 1px) var(--unit)),
+                  #e8b18e;
+      outline: 3px solid var(--terracotta-dark);
+      box-shadow: 5px 6px 0 rgb(133 63 35 / .12);
+    }
+    .plot[data-preview="true"] .garden { opacity: .65; }
+    .dimension {
+      position: absolute;
+      font: 700 .96rem/1 var(--font);
+      white-space: nowrap;
+      background: #f8eddf;
+      padding: 0 .28rem;
+    }
+    .dimension.long { inset: auto auto calc(100% + .86rem) 50%; transform: translateX(-50%); }
+    .dimension.short { inset: 50% calc(100% + .52rem) auto auto; transform: translateY(-50%); }
+    .plan-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem .9rem; color: var(--muted); font-size: .95rem; }
+    .control { display: grid; gap: .55rem; align-content: start; }
+    .intro { color: var(--muted); }
+    fieldset { padding: 0; margin: 0; border: 0; min-inline-size: 0; }
+    legend { padding: 0; margin-bottom: .55rem; font-weight: 700; }
+    .choices { display: grid; gap: .4rem; }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      min-height: 44px;
+      padding: .4rem .6rem;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      cursor: pointer;
+      background: #fffdf9;
+    }
+    .choice:hover { border-color: var(--terracotta); }
+    .choice:has(input:checked) { border-color: var(--terracotta); background: var(--warm); }
+    .choice input { margin: 0; width: 1rem; height: 1rem; flex: 0 0 1rem; }
+    .choice span { min-width: 0; }
+    .primary, .secondary {
+      border-radius: .5rem;
+      padding: .48rem .9rem;
+      font-size: .9rem;
+      font-weight: 700;
+    }
+    .primary { background: var(--terracotta-dark); border: 1px solid var(--terracotta-dark); color: #fffaf4; }
+    .primary:not(:disabled):hover { background: #632215; }
+    .primary:disabled { border-color: #e1cfc0; background: #ebdfd4; color: #66564e; }
+    .secondary { border: 1px solid #bfa89a; background: transparent; color: var(--terracotta-dark); }
+    .secondary:not(:disabled):hover { background: var(--warm); }
+    .secondary:disabled { color: #796b64; border-color: var(--line); }
+    .prediction-form, .experiment, .transfer-form { display: grid; gap: .55rem; }
+    .prediction-form .primary, .experiment .primary { width: 100%; }
+    .saved-prediction {
+      padding: .45rem .65rem;
+      background: #f4e9df;
+      border-left: 3px solid #b97a61;
+      border-radius: .18rem;
+    }
+    .slider-label label { font-weight: 700; }
+    .slider-label output { color: var(--terracotta-dark); font-weight: 700; }
+    .slider input { display: block; width: 100%; margin: 0; height: 2rem; }
+    .range-scale { display: flex; justify-content: space-between; color: var(--muted); font: .75rem var(--font); padding-inline: .3rem; }
+    .measurements { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0; }
+    .measurements div { padding: .55rem .7rem; border: 1px solid var(--line); border-radius: .45rem; }
+    .measurements dt { color: var(--muted); font-size: .88rem; }
+    .measurements dd { margin: .18rem 0 0; font: 700 clamp(1.27rem, 2.6vw, 1.55rem)/1.15 var(--font); }
+    .measurements .area-readout { background: var(--warm); color: var(--terracotta-dark); border-color: #d8aa95; }
+    .measurements .unit { font: .78rem var(--font); }
+    .feedback { color: var(--terracotta-dark); min-height: 1.5em; }
+    .record-status { display: flex; gap: .3rem .65rem; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: .86rem; }
+    .record-status a { display: inline-flex; align-items: center; min-height: 36px; }
+
+    .records, .conclusion { margin-top: .7rem; scroll-margin-block: .5rem; }
+    .records-count { margin: .25rem 0 .8rem; color: var(--muted); }
+    .records-count progress { width: min(7rem, 34vw); height: .55rem; vertical-align: .05rem; margin-right: .5rem; }
+    .empty { padding: .7rem 0; color: var(--muted); }
+    table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    caption { text-align: left; color: var(--muted); padding: .2rem 0 .5rem; }
+    th, td { padding: .46rem .4rem; text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+    th { color: var(--muted); font-size: .94rem; font-weight: 700; }
+    th:last-child { width: 38%; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .area-evidence { display: flex; align-items: center; gap: .5rem; }
+    .area-evidence > span:first-child { min-width: 2ch; font-variant-numeric: tabular-nums; }
+    .area-bar-track { width: 100%; height: .5rem; background: #f4e7db; border-radius: 1rem; }
+    .area-bar { display: block; height: 100%; border-radius: 1rem; background: #ad573e; }
+    .best-row td { background: #f9e8db; color: var(--terracotta-dark); font-weight: 700; }
+    .record-compare { margin-top: .9rem; padding-top: .72rem; border-top: 1px solid var(--line); scroll-margin-block-start: 4rem; }
+    .record-compare > p { margin-block: .25rem .6rem; font-size: .87rem; color: var(--muted); }
+    .paired-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .52rem; container-type: inline-size; }
+    .paired-plan {
+      margin: 0;
+      padding: clamp(.43rem, 1.1vw, .75rem);
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: .68rem;
+      background: #f9efe4;
+    }
+    .paired-plan:nth-child(2) { background: #f1f2e8; border-color: #cdd3bf; }
+    .paired-plan label { display: grid; gap: .18rem; color: var(--ink); font-size: .82rem; font-weight: 700; }
+    .paired-plan select { min-height: 44px; max-width: 100%; padding: .25rem .35rem; border: 1px solid #a88c7b; border-radius: .4rem; color: var(--ink); background: #fffdf8; }
+    .paired-plan .plot-cell { display: grid; place-items: center; min-height: calc(6 * min(3cqw, 18px) + 18px); margin-block: .35rem; }
+    .paired-plan .plot-grid {
+      --grid: min(3cqw, 18px);
+      --fill: #efc5ab;
+      --edge: #9d5938;
+      width: calc(var(--l) * var(--grid)); height: calc(var(--w) * var(--grid));
+      outline: 1px solid var(--edge);
+      background:
+        linear-gradient(90deg, transparent calc(100% - 1px), var(--edge) calc(100% - 1px)) 0 0 / var(--grid) var(--grid),
+        linear-gradient(transparent calc(100% - 1px), var(--edge) calc(100% - 1px)) 0 0 / var(--grid) var(--grid), var(--fill);
+    }
+    .paired-plan:nth-child(2) .plot-grid { --fill: #c9d4b5; --edge: #62764e; }
+    .paired-plan figcaption { color: var(--ink); font-size: .84rem; text-align: center; font-variant-numeric: tabular-nums; }
+    .paired-plan figcaption strong { color: var(--terracotta-dark); }
+    #record-compare-note { margin-bottom: 0; font-weight: 700; color: var(--ink); }
+    .records-actions { margin-top: .8rem; display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+    .records-actions a { padding: .5rem .25rem; }
+    .comparison { margin-block: .65rem 1rem; max-width: 56rem; }
+    .comparison p + p { margin-top: .5rem; }
+    .transfer-form { border-top: 1px solid var(--line); padding-top: .8rem; }
+    .transfer-form .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .transfer-form .primary { justify-self: start; }
+    footer { color: var(--muted); font-size: .9rem; padding-block: 1.05rem 1.4rem; }
+    footer p + p { margin-top: .35rem; }
+
+    @media (max-width: 900px) {
+      .prediction-form .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .prediction-form .choice { font-size: .9rem; line-height: 1.32; padding-inline: .42rem; }
+    }
+    @media (max-width: 700px) {
+      .workspace { grid-template-columns: 1fr; }
+      #lab-frame:not(.is-presenting) .lab-toolbar { position: sticky; top: 0; z-index: 3; background: var(--paper); }
+      #lab-frame:not(.is-presenting) :is(.workspace, .records, .conclusion) { scroll-margin-block-start: 3.9rem; }
+      .prediction-form .choices { grid-template-columns: 1fr 1fr; }
+      .is-presenting .scene { height: clamp(14rem, calc(100dvh - 23rem), 32rem); }
+      .is-presenting .plot { min-height: clamp(14rem, calc(100dvh - 23rem), 32rem); }
+    }
+    @media (max-width: 520px) {
+      .shell { width: calc(100% - 1rem); }
+      .hero { padding-block: .55rem .25rem; }
+      .hero p { font-size: .85rem; line-height: 1.4; }
+      .lab-toolbar { gap: .35rem; margin-bottom: .42rem; }
+      .steps { font-size: .72rem; grid-template-columns: repeat(3, auto); }
+      .steps li { padding-inline: .15rem; }
+      .is-presenting .steps { display: none; }
+      .is-presenting .presentation-actions { justify-content: space-between; width: 100%; }
+      .presentation-actions a, #fullscreen-toggle { padding-inline: .5rem; font-size: .78rem; }
+      .plot { padding: 2.25rem .55rem 1rem 2.3rem; }
+      .plan { gap: .4rem; }
+      .scene { height: 11rem; }
+      .scene-size { font-size: .65rem; }
+      .plan-foot { font-size: .77rem; gap: .25rem .6rem; }
+      .scene-help { font-size: .72rem; }
+      .dimension { font-size: .74rem; }
+      .prediction-form .choice { padding-inline: .38rem; gap: .3rem; font-size: .88rem; line-height: 1.3; }
+      .transfer-form .choices { grid-template-columns: 1fr; }
+    }
+    @media (pointer: coarse) {
+      .view-controls button, .slider input, .records-actions a, .record-status a { min-height: 44px; }
+      .camera-tools button { min-width: 44px; }
+      .records-actions a { display: inline-flex; align-items: center; }
+      .view-controls button, .presentation-actions a, #fullscreen-toggle { touch-action: manipulation; }
+    }
+    @media (prefers-contrast: more) {
+      .panel, .choice, .measurements div { border-color: #7b5c4e; }
+      .garden { outline-width: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">小学数学 · 周长与面积</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="hero">
+      <h1>同样的围栏，能围多大？</h1>
+      <p>用完 24 米围栏围成长方形菜地，四边都要围，边长取整米，正方形也可以。怎样围面积最大？</p>
+    </div>
+
+    <div id="lab-frame" role="region" aria-label="围栏互动实验">
+      <div class="lab-toolbar">
+        <ol class="steps" aria-label="探究进度">
+          <li id="step-predict" aria-current="step">先猜想</li>
+          <li id="step-measure">实验记录</li>
+          <li id="step-review">比较与迁移</li>
+        </ol>
+        <div class="presentation-actions">
+          <a class="full-jump" href="#workspace">菜地模型</a>
+          <a class="full-jump" href="#record-section">实验记录</a>
+          <button type="button" id="fullscreen-toggle">全屏演示</button>
+        </div>
+      </div>
+
+    <div class="workspace" id="workspace" tabindex="-1">
+      <section class="panel plan" aria-labelledby="plan-title">
+        <div class="plan-heading">
+          <h2 id="plan-title">菜地模型</h2>
+          <span class="fixed-perimeter">围栏总长 24 米</span>
+        </div>
+        <div class="view-controls" role="group" aria-label="菜地视图">
+          <button id="scene-view" type="button" aria-pressed="true">立体场景</button>
+          <button id="plan-view" type="button" aria-pressed="false">平面图</button>
+          <div id="camera-tools" class="camera-tools" role="group" aria-label="视角与缩放">
+            <button id="zoom-out" type="button" aria-label="缩小场景" title="缩小场景">−</button>
+            <button id="zoom-in" type="button" aria-label="放大场景" title="放大场景">＋</button>
+            <button id="reset-view" type="button" aria-label="回到初始视角" title="回到初始视角">复位</button>
+          </div>
+        </div>
+        <div id="scene" class="scene">
+          <span class="scene-size" id="scene-size" aria-hidden="true" hidden></span>
+          <canvas id="garden-webgl" aria-hidden="true" hidden></canvas>
+          <canvas id="garden-scene" tabindex="0" role="img" aria-label="可以旋转的校园种植角立体模型。" aria-describedby="scene-help"></canvas>
+        </div>
+        <div id="plot" class="plot" data-preview="true" role="img" aria-label="长方形菜地示意图。开始实验后显示边长。" hidden>
+          <div id="garden" class="garden" aria-hidden="true">
+            <span id="long-dimension" class="dimension long" hidden></span>
+            <span id="short-dimension" class="dimension short" hidden></span>
+          </div>
+        </div>
+        <div class="plan-foot">
+          <span class="plan-key">每小格代表 1 平方米</span>
+          <span id="perimeter-check">长和宽合起来是 12 米</span>
+        </div>
+        <p id="scene-help" class="scene-help">拖动旋转，点「＋」「−」缩放。平面图可逐格核对。</p>
+      </section>
+
+      <section class="panel control" aria-labelledby="control-title">
+        <h2 id="control-title">先作一个猜想</h2>
+        <p class="intro" id="control-intro">围栏一样长，菜地形状变了，面积会怎样？先和同桌说说理由。</p>
+
+        <form id="prediction-form" class="prediction-form">
+          <fieldset>
+            <legend>哪种围法的面积最大？</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="prediction" value="narrow"><span>菜地比较狭长时更大</span></label>
+              <label class="choice"><input type="radio" name="prediction" value="square"><span>长和宽比较接近时更大</span></label>
+              <label class="choice"><input type="radio" name="prediction" value="same"><span>每种形状的面积都一样</span></label>
+              <label class="choice"><input type="radio" name="prediction" value="unsure"><span>我现在还不能判断</span></label>
+            </div>
+          </fieldset>
+          <button type="submit" id="begin" class="primary" disabled>带着猜想开始实验</button>
+        </form>
+
+        <div id="experiment" class="experiment" hidden>
+          <p id="saved-prediction" class="saved-prediction"></p>
+          <div class="slider">
+            <div class="slider-label">
+              <label for="width">调节宽</label>
+              <output id="width-readout" for="width"></output>
+            </div>
+            <input id="width" type="range" min="1" max="6" step="1" value="3" aria-describedby="control-intro">
+            <div class="range-scale" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6 米</span></div>
+          </div>
+          <dl class="measurements">
+            <div><dt>长</dt><dd><span id="length-readout"></span> <span class="unit">米</span></dd></div>
+            <div class="area-readout"><dt>面积</dt><dd><span id="area-readout"></span> <span class="unit">平方米</span></dd></div>
+          </dl>
+          <button type="button" id="record" class="primary">记录这一组</button>
+          <div class="record-status"><p id="record-feedback" class="feedback" role="status"></p><a id="record-compare-link" href="#record-compare" hidden>比两种围法 ↓</a></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel records" id="record-section" aria-labelledby="records-title" tabindex="-1">
+      <div class="records-heading">
+        <h2 id="records-title">实验记录</h2>
+        <span class="fixed-perimeter">各组周长相同</span>
+      </div>
+      <p class="records-count"><progress id="progress" value="0" max="6" aria-label="已记录的组数"></progress><span id="record-count">0 / 6 组</span></p>
+      <p id="empty-table" class="empty">开始实验后，每换一个宽，把这一组结果记下来。</p>
+      <table id="trials" hidden>
+        <caption>按宽从小到大排列</caption>
+        <thead><tr><th scope="col">宽（米）</th><th scope="col">长（米）</th><th scope="col">长宽差（米）</th><th scope="col">面积（平方米）</th></tr></thead>
+        <tbody id="trial-rows"></tbody>
+      </table>
+      <div id="records-actions" class="records-actions" hidden>
+        <button type="button" class="secondary" id="undo" disabled>撤销最后一条</button>
+        <button type="button" class="secondary" id="reset">重新实验</button>
+        <a href="#conclusion" id="review-link" hidden>看比较与迁移 ↓</a>
+      </div>
+      <section id="record-compare" class="record-compare" aria-labelledby="record-compare-title" tabindex="-1" hidden>
+        <h3 id="record-compare-title">同周长平面对照</h3>
+        <p>选两条已记录的围法。两图每小格都表示 1 平方米。</p>
+        <div class="paired-plans">
+          <figure class="paired-plan">
+            <label>围法甲 <select id="compare-width-a"></select></label>
+            <div class="plot-cell" aria-hidden="true"><div class="plot-grid" id="compare-plot-a"></div></div>
+            <figcaption id="compare-measure-a"></figcaption>
+          </figure>
+          <figure class="paired-plan">
+            <label>围法乙 <select id="compare-width-b"></select></label>
+            <div class="plot-cell" aria-hidden="true"><div class="plot-grid" id="compare-plot-b"></div></div>
+            <figcaption id="compare-measure-b"></figcaption>
+          </figure>
+        </div>
+        <p id="record-compare-note" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <section class="panel conclusion" id="conclusion" aria-labelledby="conclusion-title" tabindex="-1" hidden>
+      <h2 id="conclusion-title">用数据解释你的结论</h2>
+      <div class="comparison">
+        <p id="comparison-pair"></p>
+        <p id="comparison-best"></p>
+        <p>回看你的猜想。请从表里找两组数据，说清楚周长、长宽差、面积各发生了什么变化。</p>
+      </div>
+
+      <form id="transfer-form" class="transfer-form">
+        <fieldset>
+          <legend>迁移题　改用 20 米围栏，下面两种方案哪个围出的面积更大？</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="transfer" value="square"><span>5 米 × 5 米</span></label>
+            <label class="choice"><input type="radio" name="transfer" value="rectangle"><span>6 米 × 4 米</span></label>
+            <label class="choice"><input type="radio" name="transfer" value="same"><span>两种一样大</span></label>
+          </div>
+        </fieldset>
+        <button type="submit" id="transfer-check" class="primary" disabled>检查答案</button>
+        <p id="transfer-feedback" class="feedback" role="status"></p>
+      </form>
+    </section>
+    </div>
+
+    <footer>
+      <p>这是课堂模型。围栏四边用完，边长按整米取值，互换长和宽的摆法只记录一次。</p>
+      <p>制作者：南宁师范大学 杨上影</p>
+    </footer>
+  </main>
+
+  <script src="./math-garden-renderer.js"></script>
+  <script>
+    'use strict';
+
+    const byId = (id) => document.getElementById(id);
+    const perimeter = 24;
+    const halfPerimeter = perimeter / 2;
+    const totalCases = Math.floor(halfPerimeter / 2);
+    const startingWidth = 3;
+    const areaScale = 40;
+
+    // 学科模型。固定周长、正整数边长，并约定短边为宽。
+    function gardenFor(width) {
+      const length = halfPerimeter - width;
+      return { width, length, difference: length - width, area: length * width };
+    }
+
+    const steps = ['step-predict', 'step-measure', 'step-review'].map(byId);
+    const predictionForm = byId('prediction-form');
+    const begin = byId('begin');
+    const experiment = byId('experiment');
+    const slider = byId('width');
+    const record = byId('record');
+    const plot = byId('plot');
+    const garden = byId('garden');
+    const longDimension = byId('long-dimension');
+    const shortDimension = byId('short-dimension');
+    const recordFeedback = byId('record-feedback');
+    const rows = byId('trial-rows');
+    const undo = byId('undo');
+    const conclusion = byId('conclusion');
+    const transferForm = byId('transfer-form');
+    const transferCheck = byId('transfer-check');
+    const transferFeedback = byId('transfer-feedback');
+    const labFrame = byId('lab-frame');
+    const fullscreenToggle = byId('fullscreen-toggle');
+    const pageSurround = document.querySelectorAll('.site-header, .hero, footer');
+    let windowPresentation = false;
+    let switchingPresentation = false;
+
+    function updatePresentationMode() {
+      const presenting = windowPresentation || document.fullscreenElement === labFrame;
+      labFrame.classList.toggle('is-presenting', presenting);
+      labFrame.classList.toggle('fullscreen-fallback', windowPresentation);
+      document.body.classList.toggle('fallback-open', windowPresentation);
+      pageSurround.forEach((section) => { section.inert = presenting; });
+      fullscreenToggle.textContent = presenting ? '退出全屏' : '全屏演示';
+      fullscreenToggle.focus({ preventScroll: true });
+    }
+
+    async function togglePresentation() {
+      if (switchingPresentation) return;
+      if (windowPresentation) {
+        windowPresentation = false;
+        updatePresentationMode();
+      } else if (document.fullscreenElement === labFrame) {
+        await document.exitFullscreen();
+      } else {
+        switchingPresentation = true;
+        try {
+          if (!document.fullscreenEnabled || !labFrame.requestFullscreen) {
+            windowPresentation = true;
+            updatePresentationMode();
+          } else {
+            await labFrame.requestFullscreen();
+          }
+        } catch {
+          windowPresentation = true;
+          updatePresentationMode();
+        } finally {
+          switchingPresentation = false;
+        }
+      }
+    }
+
+    fullscreenToggle.addEventListener('click', togglePresentation);
+    document.addEventListener('fullscreenchange', updatePresentationMode);
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !windowPresentation) return;
+      event.preventDefault();
+      windowPresentation = false;
+      updatePresentationMode();
+    });
+
+    const scene = byId('scene');
+    const webglCanvas = byId('garden-webgl');
+    const canvas = byId('garden-scene');
+    const context = canvas.getContext('2d');
+    const initialCamera = { yaw: 0.59, pitch: 0.76, zoom: 1 };
+    const camera = { ...initialCamera };
+    const zoomLevels = [.78, .89, 1, 1.13, 1.28, 1.45];
+    let sceneDimensions;
+    let sceneData;
+    let webglRenderer;
+    let rendererSelected = false;
+    let renderPending = false;
+    let scenePointer = null;
+
+    // 每个面用世界坐标 [x, y, z] 定义。x、z 以模型中的米为单位，y 表示高度。
+    function makeFace(mesh, points, color, normal = null, edge = null) {
+      const middle = points.reduce((total, point) => total.map((value, index) => value + point[index] / points.length), [0, 0, 0]);
+      mesh.push({ points, color, normal, middle, edge });
+    }
+
+    function groundTile(mesh, x, z, across, deep, y, color, edge) {
+      makeFace(mesh, [[x, y, z], [x + across, y, z], [x + across, y, z + deep], [x, y, z + deep]], color, [0, 1, 0], edge);
+    }
+
+    function box(mesh, x, z, across, deep, y, high, colors) {
+      const right = x + across;
+      const back = z + deep;
+      const top = y + high;
+      groundTile(mesh, x, z, across, deep, top, colors[0]);
+      makeFace(mesh, [[right, y, z], [right, y, back], [right, top, back], [right, top, z]], colors[1], [1, 0, 0]);
+      makeFace(mesh, [[x, y, z], [x, y, back], [x, top, back], [x, top, z]], colors[1], [-1, 0, 0]);
+      makeFace(mesh, [[x, y, back], [right, y, back], [right, top, back], [x, top, back]], colors[2], [0, 0, 1]);
+      makeFace(mesh, [[x, y, z], [right, y, z], [right, top, z], [x, top, z]], colors[2], [0, 0, -1]);
+    }
+
+    function foliage(mesh, x, z, radius, base, height, palette) {
+      const segments = 7;
+      const ring = Array.from({ length: segments }, (_, index) => {
+        const angle = index * Math.PI * 2 / segments;
+        return [x + Math.cos(angle) * radius, base + height * 0.32, z + Math.sin(angle) * radius];
+      });
+      for (let index = 0; index < segments; index++) {
+        const left = ring[index];
+        const right = ring[(index + 1) % segments];
+        makeFace(mesh, [left, right, [x - radius * 0.1, base + height, z]], palette[index % palette.length]);
+        makeFace(mesh, [left, right, [x, base, z]], palette[(index + 1) % palette.length]);
+      }
+    }
+
+    function makeShed(mesh, trim) {
+      const [x, z, across, deep, eaves, ridge] = [-6.7, -4.9, 2.3, 1.68, 1.53, 2.23];
+      box(mesh, x - .13, z - .12, across + .25, deep + .24, .02, .13, ['#c9b698', '#a89178', '#b5a180']);
+      box(mesh, x, z, across, deep, .14, eaves - .14, ['#d6c5a8', '#bda784', '#e6d6b9']);
+      const gable = x + across / 2;
+      makeFace(mesh, [[x, eaves, z + deep], [x + across, eaves, z + deep], [gable, ridge, z + deep]], '#e7d7b9', [0, 0, 1]);
+      makeFace(mesh, [[x, eaves, z], [x + across, eaves, z], [gable, ridge, z]], '#e0ccb0', [0, 0, -1]);
+      const tileCount = 9;
+      for (let index = 0; index < tileCount; index++) {
+        const from = z - .2 + index * (deep + .4) / tileCount;
+        const to = from + (deep + .4) / tileCount;
+        makeFace(mesh, [[x - .22, eaves - .04, from], [x - .22, eaves - .04, to], [gable, ridge, to], [gable, ridge, from]], index % 2 ? '#a2583c' : '#ae6447', [-.74, 1.37, 0], '#834736');
+        makeFace(mesh, [[x + across + .22, eaves - .04, from], [x + across + .22, eaves - .04, to], [gable, ridge, to], [gable, ridge, from]], index % 2 ? '#bf7453' : '#c98360', [.74, 1.37, 0], '#9b5840');
+      }
+      function facade(left, bottom, wide, high, color) {
+        const front = z + deep + .003;
+        makeFace(trim, [[x + left, bottom, front], [x + left + wide, bottom, front], [x + left + wide, bottom + high, front], [x + left, bottom + high, front]], color, [0, 0, 1]);
+      }
+      facade(.29, .15, .59, 1.08, '#547661');
+      facade(.74, .64, .061, .056, '#dfad60');
+      facade(1.29, .66, .64, .57, '#547465');
+      facade(1.35, .72, .52, .44, '#aec9be');
+      facade(1.59, .72, .041, .44, '#f1dcc0');
+      facade(1.35, .92, .52, .038, '#f1dcc0');
+    }
+
+    function buildGardenScene(width, length) {
+      const scaleX = Math.max(8, length / 2 + 2.2);
+      const scaleZ = Math.max(5.65, width / 2 + 2.3);
+      const foundation = [], landscape = [], objects = [], trim = [];
+      box(foundation, -scaleX, -scaleZ, 2 * scaleX, 2 * scaleZ, -.48, .48, ['#b4c58a', '#758d5e', '#8da472']);
+      box(foundation, -scaleX + .04, -scaleZ + .04, 2 * scaleX - .08, 2 * scaleZ - .08, -.52, .07, ['#697d56', '#5f7451', '#6c8159']);
+      const pathZ = scaleZ - 1.67;
+      const pathX = scaleX - 1.47;
+      groundTile(landscape, -scaleX, pathZ, 2 * scaleX, .98, .017, '#d8c4a0');
+      groundTile(landscape, pathX, -scaleZ, .98, scaleZ + pathZ, .017, '#d8c4a0');
+      for (let tile = 0; tile < Math.floor(scaleX * 2); tile++) {
+        groundTile(landscape, -scaleX + tile + .028, pathZ + .055, .94, .86, .023, tile % 3 ? '#e4d2af' : '#ecddbf', '#cab993');
+      }
+      for (let tile = 0; tile < Math.floor(scaleZ + pathZ); tile++) {
+        groundTile(landscape, pathX + .051, -scaleZ + tile + .025, .875, .94, .023, tile % 3 ? '#e1cfad' : '#eddec2', '#cab993');
+      }
+      for (let index = 0; index < 60; index++) {
+        const x = -scaleX + .25 + ((index * 137) % 127) / 127 * (2 * scaleX - .75);
+        const z = -scaleZ + .25 + ((index * 49) % 61) / 61 * (2 * scaleZ - .65);
+        if ((z > pathZ - .2 && z < pathZ + 1.16) || x > pathX - .2 && x < pathX + 1.16) continue;
+        groundTile(landscape, x, z, .21 + (index % 3) * .085, .115, .012, ['#a6ba7e', '#c0cc97', '#aebf87'][index % 3]);
+      }
+
+      const left = -length / 2, far = -width / 2;
+      const soil = ['#be936c', '#88644d', '#9f7354'];
+      const pine = ['#e3bf84', '#a97949', '#b98755'];
+      const darkPine = ['#e7c992', '#99683d', '#bc8e5b'];
+      groundTile(landscape, left - .17, far - .17, length + .34, width + .34, .026, '#849567');
+      for (let col = 0; col < length; col++) {
+        for (let row = 0; row < width; row++) {
+          const x = left + col;
+          const z = far + row;
+          const top = ['#c59970', '#cfa780', '#cba077'][(col * 2 + row) % 3];
+          box(objects, x, z, 1, 1, .025, .23, [top, soil[1], soil[2]]);
+          groundTile(objects, x + .015, z + .015, .97, .97, .257, top, '#a07557');
+        }
+      }
+
+      // 四条围栏按格子外边的位置生成。角柱只放一次。
+      for (const z of [far, far + width]) {
+        for (let col = 0; col < length; col++) {
+          box(objects, left + col, z - .04, 1, .08, .49, .085, pine);
+          box(objects, left + col, z - .035, 1, .07, .33, .07, pine);
+        }
+        for (let col = 0; col <= length; col++) box(objects, left + col - .053, z - .053, .106, .106, .23, .48, darkPine);
+      }
+      for (const x of [left, left + length]) {
+        for (let row = 0; row < width; row++) {
+          box(objects, x - .04, far + row, .08, 1, .49, .085, pine);
+          box(objects, x - .035, far + row, .07, 1, .33, .07, pine);
+        }
+        for (let row = 1; row < width; row++) box(objects, x - .053, far + row - .053, .106, .106, .23, .48, darkPine);
+      }
+
+      makeShed(objects, trim);
+      const trees = [[1.8, -4.57, .72, 1.6], [3.14, -4.6, .69, 1.41], [-6.75, .9, .62, 1.47], [-6.81, 2.11, .53, 1.23]];
+      for (const [x, z, radius, height] of trees) {
+        groundTile(landscape, x - radius * .85, z - radius * .62, radius * 2, radius * 1.3, .028, '#8aab72');
+        box(objects, x - .064, z - .065, .128, .13, .03, height * .57, ['#9b744e', '#78563d', '#8f6647']);
+        foliage(objects, x, z, radius, height * .35, height * .76, ['#719956', '#92ab61', '#7b9b58', '#5f8552', '#82a060']);
+      }
+      for (const [x, z] of [[-4.06, -3.87], [-3.57, -3.93], [5.57, -4.57], [5.99, -3.91], [4.15, 2.5], [4.76, 2.66]]) {
+        foliage(objects, x, z, .31, .02, .51, ['#75975c', '#92ae6f', '#698b57']);
+      }
+      for (const x of [scaleX - 2.24, scaleX - 2.72, scaleX - 3.2]) {
+        box(objects, x, -scaleZ + .35, .32, .34, .02, .26, ['#b57a57', '#905737', '#a86647']);
+        foliage(objects, x + .16, -scaleZ + .52, .24, .24, .46, ['#75935b', '#91ab6d', '#6f8f58']);
+      }
+      // 路边长凳帮助学生从侧向看出场景的空间深度。
+      for (const x of [-3.1, -1.96]) box(objects, x, pathZ - .57, .13, .38, .02, .26, ['#928576', '#6d6960', '#82786a']);
+      box(objects, -3.2, pathZ - .62, 1.51, .46, .28, .09, pine);
+      return { foundation, landscape, objects, trim, scaleX, scaleZ };
+    }
+
+    function renderGardenScene() {
+      renderPending = false;
+      if (scene.hidden || !sceneDimensions) return;
+      const { width, height } = canvas.getBoundingClientRect();
+      if (!width || !height) return;
+      if (!rendererSelected) {
+        rendererSelected = true;
+        if (typeof window.createGardenWebGL === 'function') {
+          try {
+            webglCanvas.hidden = false;
+            webglRenderer = window.createGardenWebGL(webglCanvas);
+          } catch {
+            webglCanvas.hidden = true;
+          }
+        }
+      }
+      if (webglRenderer) {
+        try {
+          webglRenderer.render({ ...sceneDimensions, angle: camera.yaw, pitch: camera.pitch, zoom: camera.zoom });
+          scene.dataset.engine = 'webgl';
+          return;
+        } catch {
+          useCanvasRenderer();
+        }
+      }
+      scene.dataset.engine = 'canvas';
+      if (!context) return;
+      sceneData ??= buildGardenScene(sceneDimensions.width, sceneDimensions.length);
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      const bufferWidth = Math.round(width * pixelRatio);
+      const bufferHeight = Math.round(height * pixelRatio);
+      if (canvas.width !== bufferWidth || canvas.height !== bufferHeight) {
+        canvas.width = bufferWidth;
+        canvas.height = bufferHeight;
+      }
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      context.clearRect(0, 0, width, height);
+
+      const sx = Math.sin(camera.yaw), cx = Math.cos(camera.yaw);
+      const sy = Math.sin(camera.pitch), cy = Math.cos(camera.pitch);
+      const targetY = .38;
+      const eyeDistance = 31;
+      const eye = [sx * cy * eyeDistance, sy * eyeDistance + targetY, cx * cy * eyeDistance];
+
+      function rotate([x, y, z]) {
+        const depth = sx * x + cx * z;
+        return [cx * x - sx * z, cy * (y - targetY) - sy * depth, cy * depth + sy * (y - targetY)];
+      }
+
+      function projected(vertex) {
+        const [x, y, z] = rotate(vertex);
+        const perspective = eyeDistance / (eyeDistance - z);
+        return [x * perspective, -y * perspective];
+      }
+      const bounds = [];
+      const focusX = sceneDimensions.length / 2 + 1.25;
+      const focusZ = sceneDimensions.width / 2 + 1.05;
+      for (const x of [-focusX, focusX]) {
+        for (const z of [-focusZ, focusZ]) {
+          for (const y of [0, .75]) bounds.push(projected([x, y, z]));
+        }
+      }
+      const minX = Math.min(...bounds.map(([x]) => x));
+      const maxX = Math.max(...bounds.map(([x]) => x));
+      const minY = Math.min(...bounds.map(([, y]) => y));
+      const maxY = Math.max(...bounds.map(([, y]) => y));
+      const zoom = camera.zoom * Math.min(width * .94 / (maxX - minX), height * .88 / (maxY - minY));
+      function screen(vertex) {
+        const [x, y] = projected(vertex);
+        return [width / 2 + (x - (minX + maxX) / 2) * zoom, height * .52 + (y - (minY + maxY) / 2) * zoom];
+      }
+
+      function paint(mesh, sortByDepth = true) {
+        const visible = mesh.filter(({ normal, middle }) => !normal || normal.reduce((dot, component, index) => dot + component * (eye[index] - middle[index]), 0) > 0);
+        if (sortByDepth) visible.sort((first, second) => rotate(first.middle)[2] - rotate(second.middle)[2]);
+        for (const { points, color, edge } of visible) {
+          context.beginPath();
+          points.forEach((point, index) => {
+            const [x, y] = screen(point);
+            if (index === 0) context.moveTo(x, y);
+            else context.lineTo(x, y);
+          });
+          context.closePath();
+          context.fillStyle = color;
+          context.fill();
+          if (edge) {
+            context.strokeStyle = edge;
+            context.lineWidth = .65;
+            context.stroke();
+          }
+        }
+      }
+
+      context.save();
+      context.translate(width * .52, height * .66);
+      context.scale(Math.min(width * .42, zoom * 8.3), height * .29);
+      const shadow = context.createRadialGradient(0, 0, .24, 0, 0, 1);
+      shadow.addColorStop(0, '#4e674b39');
+      shadow.addColorStop(1, '#4e674b00');
+      context.fillStyle = shadow;
+      context.fillRect(-1, -1, 2, 2);
+      context.restore();
+      paint(sceneData.foundation);
+      paint([...sceneData.landscape].sort((first, second) => first.middle[1] - second.middle[1]), false);
+      paint(sceneData.objects);
+      paint(sceneData.trim, false);
+    }
+
+    function useCanvasRenderer() {
+      const renderer = webglRenderer;
+      webglRenderer = null;
+      webglCanvas.hidden = true;
+      renderer?.dispose?.();
+    }
+
+    function requestSceneRender() {
+      if (renderPending) return;
+      renderPending = true;
+      window.requestAnimationFrame(renderGardenScene);
+    }
+
+    function resetCamera() {
+      Object.assign(camera, initialCamera);
+      syncZoomButtons();
+      requestSceneRender();
+    }
+
+    function syncZoomButtons() {
+      byId('zoom-out').disabled = camera.zoom === zoomLevels[0];
+      byId('zoom-in').disabled = camera.zoom === zoomLevels.at(-1);
+    }
+
+    function changeZoom(direction) {
+      const index = Math.max(0, Math.min(zoomLevels.length - 1, zoomLevels.indexOf(camera.zoom) + direction));
+      camera.zoom = zoomLevels[index];
+      syncZoomButtons();
+      requestSceneRender();
+    }
+
+    function orbitCamera(deltaYaw, deltaPitch) {
+      camera.yaw += deltaYaw;
+      camera.pitch = Math.max(.44, Math.min(1.03, camera.pitch + deltaPitch));
+      requestSceneRender();
+    }
+
+    function setView(isScene) {
+      byId('scene-view').setAttribute('aria-pressed', String(isScene));
+      byId('plan-view').setAttribute('aria-pressed', String(!isScene));
+      byId('camera-tools').hidden = !isScene;
+      byId('scene-help').hidden = !isScene;
+      scene.hidden = !isScene;
+      plot.hidden = isScene;
+      if (isScene) requestSceneRender();
+    }
+
+    // 依写入顺序保存宽。比较时排序，撤销时按原顺序移除。
+    const recordedWidths = [];
+    let prediction = '';
+
+    function setStep(index) {
+      steps.forEach((step, stepIndex) => {
+        if (stepIndex === index) step.setAttribute('aria-current', 'step');
+        else step.removeAttribute('aria-current');
+      });
+    }
+
+    function renderCurrentGarden() {
+      const { width, length, area } = gardenFor(Number(slider.value));
+      garden.style.setProperty('--length', length);
+      garden.style.setProperty('--width', width);
+      longDimension.textContent = `${length} 米`;
+      shortDimension.textContent = `${width} 米`;
+      byId('width-readout').value = `${width} 米`;
+      byId('length-readout').textContent = length;
+      byId('area-readout').textContent = area;
+      byId('perimeter-check').textContent = prediction
+        ? `周长 2 × (${length} + ${width}) = ${perimeter} 米`
+        : `长和宽合起来是 ${halfPerimeter} 米`;
+      const measurements = `宽 ${width} 米，长 ${length} 米，面积 ${area} 平方米`;
+      slider.setAttribute('aria-valuetext', measurements);
+      plot.setAttribute('aria-label', prediction ? `菜地平面图，${measurements}。` : '长方形菜地示意图。开始实验后显示边长。');
+      const size = byId('scene-size');
+      size.hidden = !prediction;
+      size.textContent = `长 ${length} 米 · 宽 ${width} 米`;
+      canvas.setAttribute('aria-label', prediction ? `校园菜地立体模型，${measurements}。` : '可以旋转的校园种植角立体模型。');
+      sceneDimensions = { width, length, known: Boolean(prediction) };
+      sceneData = null;
+      requestSceneRender();
+      record.disabled = recordedWidths.includes(width);
+      record.textContent = record.disabled ? '这组已记录' : '记录这一组';
+    }
+
+    function drawRecordedPair() {
+      const a = gardenFor(Number(byId('compare-width-a').value));
+      const b = gardenFor(Number(byId('compare-width-b').value));
+      for (const [suffix, trial] of [['a', a], ['b', b]]) {
+        const plot = byId(`compare-plot-${suffix}`);
+        plot.style.setProperty('--l', trial.length);
+        plot.style.setProperty('--w', trial.width);
+        const amount = document.createElement('strong');
+        amount.textContent = `${trial.area} 平方米`;
+        byId(`compare-measure-${suffix}`).replaceChildren(`${trial.length} × ${trial.width} 米　`, amount);
+      }
+      const difference = Math.abs(a.area - b.area);
+      byId('record-compare-note').textContent = a.width === b.width
+        ? '请另选一种围法，再看看面积差。'
+        : `甲、乙周长都为 ${perimeter} 米。围法${a.area > b.area ? '甲' : '乙'}的面积多 ${difference} 平方米。`;
+    }
+
+    function updateRecordedPair(modelRows) {
+      const visible = modelRows.length >= 2;
+      const section = byId('record-compare');
+      const keepSelection = !section.hidden;
+      section.hidden = !visible;
+      byId('record-compare-link').hidden = !visible;
+      for (const [suffix, fallback] of [['a', modelRows[0]], ['b', modelRows.at(-1)]]) {
+        const select = byId(`compare-width-${suffix}`);
+        const previous = keepSelection ? Number(select.value) : 0;
+        select.replaceChildren(...modelRows.map(({ length, width }) => new Option(`长 ${length} 米，宽 ${width} 米`, String(width))));
+        if (visible) select.value = String(modelRows.some(({ width }) => width === previous) ? previous : fallback.width);
+      }
+      if (visible) drawRecordedPair();
+    }
+
+    function renderRecords() {
+      const widthCount = recordedWidths.length;
+      const complete = widthCount === totalCases;
+      const modelRows = [...recordedWidths].sort((left, right) => left - right).map(gardenFor);
+      const largestRecordedArea = Math.max(0, ...modelRows.map((item) => item.area));
+      rows.replaceChildren();
+      for (const { width, length, difference, area } of modelRows) {
+        const row = rows.insertRow();
+        row.classList.toggle('best-row', complete && area === largestRecordedArea);
+        for (const value of [width, length, difference]) row.insertCell().textContent = value;
+        const areaCell = row.insertCell();
+        const evidence = document.createElement('div');
+        evidence.className = 'area-evidence';
+        const areaText = document.createElement('span');
+        areaText.textContent = area;
+        const track = document.createElement('span');
+        track.className = 'area-bar-track';
+        track.setAttribute('aria-hidden', 'true');
+        const bar = document.createElement('span');
+        bar.className = 'area-bar';
+        bar.style.width = `${area / areaScale * 100}%`;
+        track.append(bar);
+        evidence.append(areaText, track);
+        areaCell.append(evidence);
+      }
+      byId('progress').value = widthCount;
+      byId('record-count').textContent = `${widthCount} / ${totalCases} 组`;
+      byId('trials').hidden = widthCount === 0;
+      byId('empty-table').hidden = widthCount > 0;
+      if (prediction) {
+        byId('empty-table').textContent = '换一个宽，再把这一组结果记下来。';
+      } else {
+        byId('empty-table').textContent = '开始实验后，每换一个宽，把这一组结果记下来。';
+      }
+      byId('records-actions').hidden = !prediction;
+      updateRecordedPair(modelRows);
+      undo.disabled = widthCount === 0;
+      byId('review-link').hidden = !complete;
+      conclusion.hidden = !complete;
+      setStep(complete ? 2 : prediction ? 1 : 0);
+      if (complete) {
+        const first = modelRows[0];
+        const best = modelRows.reduce((largest, candidate) => candidate.area > largest.area ? candidate : largest);
+        byId('comparison-pair').textContent = `${first.length} 米 × ${first.width} 米和 ${best.length} 米 × ${best.width} 米的周长都是 ${perimeter} 米，面积分别是 ${first.area} 和 ${best.area} 平方米。相同的周长可以围出不同的面积。`;
+        byId('comparison-best').textContent = `这 ${totalCases} 种整米围法中，长和宽的差越小，面积越大。围成 ${best.length} 米 × ${best.width} 米的正方形时，面积最大。`;
+      }
+    }
+
+    function clearTransfer() {
+      transferForm.reset();
+      transferCheck.disabled = true;
+      transferFeedback.textContent = '';
+    }
+
+    function setExploring(exploring) {
+      predictionForm.hidden = exploring;
+      experiment.hidden = !exploring;
+      plot.dataset.preview = String(!exploring);
+      longDimension.hidden = !exploring;
+      shortDimension.hidden = !exploring;
+      byId('control-title').textContent = exploring ? '调宽、读数、记录' : '先作一个猜想';
+      byId('control-intro').textContent = exploring
+        ? '每次只改宽。看长怎样随宽变化，再把面积记入下方表格。'
+        : '围栏一样长，菜地形状变了，面积会怎样？先和同桌说说理由。';
+    }
+
+    function bindViewButton(id, activate) {
+      const button = byId(id);
+      button.addEventListener('click', activate);
+      button.addEventListener('pointerup', (event) => {
+        if (event.pointerType === 'touch' && button.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+          activate();
+        }
+      });
+    }
+    bindViewButton('scene-view', () => setView(true));
+    bindViewButton('plan-view', () => setView(false));
+    bindViewButton('reset-view', resetCamera);
+    byId('zoom-in').addEventListener('click', () => changeZoom(1));
+    byId('zoom-out').addEventListener('click', () => changeZoom(-1));
+    webglCanvas.addEventListener('webglcontextlost', () => {
+      useCanvasRenderer();
+      requestSceneRender();
+    });
+    canvas.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      canvas.setPointerCapture(event.pointerId);
+      scenePointer = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (scenePointer?.id !== event.pointerId) return;
+      const dx = event.clientX - scenePointer.x;
+      const dy = event.clientY - scenePointer.y;
+      orbitCamera(dx * -.0105, dy * .008);
+      scenePointer.x = event.clientX;
+      scenePointer.y = event.clientY;
+    });
+    canvas.addEventListener('lostpointercapture', () => { scenePointer = null; });
+    const cameraKeys = { ArrowLeft: [.17, 0], ArrowRight: [-.17, 0], ArrowUp: [0, .095], ArrowDown: [0, -.095] };
+    canvas.addEventListener('keydown', (event) => {
+      if (event.key === 'Home') {
+        event.preventDefault();
+        resetCamera();
+      } else if (['+', '=', '-'].includes(event.key)) {
+        event.preventDefault();
+        changeZoom(event.key === '-' ? -1 : 1);
+      } else if (Object.hasOwn(cameraKeys, event.key)) {
+        event.preventDefault();
+        orbitCamera(...cameraKeys[event.key]);
+      }
+    });
+    new ResizeObserver(requestSceneRender).observe(canvas);
+
+    predictionForm.addEventListener('change', () => { begin.disabled = false; });
+    predictionForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const selection = predictionForm.querySelector('input:checked');
+      if (!selection) return;
+      prediction = selection.nextElementSibling.textContent;
+      byId('saved-prediction').textContent = `我的猜想　${prediction}`;
+      setExploring(true);
+      renderCurrentGarden();
+      renderRecords();
+      slider.focus({ preventScroll: true });
+      if (window.matchMedia('(max-width: 700px)').matches) {
+        byId('workspace').scrollIntoView({ block: 'start' });
+      }
+    });
+
+    byId('compare-width-a').addEventListener('change', drawRecordedPair);
+    byId('compare-width-b').addEventListener('change', drawRecordedPair);
+
+    slider.addEventListener('input', () => {
+      recordFeedback.textContent = '';
+      renderCurrentGarden();
+    });
+
+    record.addEventListener('click', () => {
+      const width = Number(slider.value);
+      if (recordedWidths.includes(width)) return;
+      recordedWidths.push(width);
+      renderCurrentGarden();
+      renderRecords();
+      const complete = recordedWidths.length === totalCases;
+      recordFeedback.textContent = complete
+        ? '六组记录齐全。请向下查看比较结论。'
+        : `已记录宽 ${width} 米。试试另一个宽。`;
+      if (complete) byId('review-link').focus();
+      else slider.focus({ preventScroll: true });
+    });
+
+    undo.addEventListener('click', () => {
+      const removedWidth = recordedWidths.pop();
+      renderCurrentGarden();
+      renderRecords();
+      clearTransfer();
+      recordFeedback.textContent = `已撤销宽 ${removedWidth} 米的记录。`;
+      if (undo.disabled) byId('reset').focus();
+    });
+
+    byId('reset').addEventListener('click', () => {
+      recordedWidths.length = 0;
+      prediction = '';
+      slider.value = startingWidth;
+      recordFeedback.textContent = '';
+      predictionForm.reset();
+      begin.disabled = true;
+      clearTransfer();
+      setExploring(false);
+      setView(true);
+      resetCamera();
+      renderCurrentGarden();
+      renderRecords();
+      predictionForm.querySelector('input').focus();
+    });
+
+    transferForm.addEventListener('change', () => {
+      transferCheck.disabled = false;
+      transferFeedback.textContent = '';
+    });
+    transferForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const selection = transferForm.querySelector('input:checked');
+      if (!selection) return;
+      transferFeedback.textContent = selection.value === 'square'
+        ? '正确。5 × 5 = 25，6 × 4 = 24。两种周长都是 20 米，正方形大 1 平方米。'
+        : '再试一次。两种周长都是 20 米，分别用长乘宽，再比较乘积。';
+    });
+
+    renderCurrentGarden();
+  </script>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

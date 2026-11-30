@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>分拣线为什么漏分？｜高职智能制造</title>
+  <link rel="stylesheet" href="site-header.css">
+  <style>
+    :root {
+      --font: "Microsoft YaHei", sans-serif; --background: #0d1825; --panel: #142538; --panel-top: #172b41;
+      --ink: #f0f6ff; --muted: #bbccde; --line: #365370; --cold: #79e3e9; --warm: #ffcb80;
+      --pass: #93e6a5; --fail: #ffaaaa;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: var(--background); font: 15px/1.55 var(--font); }
+    button, select, input { font: inherit; }
+    button, select { color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .53; }
+    :where(button, a, input, select, summary):focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
+    a { color: var(--cold); text-underline-offset: 3px; }
+    .site-header { background: #101e2e; border-color: #304760; }
+    .site-header .site-brand { color: #eaf4ff; }
+    .site-header .site-header-context { color: #bed2e8; }
+    .site-header .site-brand:hover { color: var(--cold); }
+    .shell { max-width: 1272px; margin-inline: auto; padding: 0 16px; }
+    .intro { margin: 10px 0 9px; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(23px, 3.2vw, 32px); line-height: 1.3; }
+    .intro p { margin-top: 4px; color: var(--muted); }
+    h2 { font-size: clamp(17px, 2vw, 21px); line-height: 1.35; }
+    h3 { font-size: 15px; }
+    .taskbar { display: flex; align-items: center; gap: 8px; padding: 0 0 8px; border-bottom: 1px solid #304763; margin-bottom: 10px; }
+    .steps { display: flex; flex: 1; justify-content: flex-start; gap: 5px; overflow-x: auto; }
+    .step, .button, select {
+      min-height: 44px; border: 1px solid var(--line); border-radius: 7px; padding: 6px 12px; background: #172b41;
+      font-weight: 700; line-height: 1.35;
+    }
+    .step { border-color: transparent; background: none; color: var(--muted); white-space: nowrap; }
+    .step[aria-current="step"] { border-color: #4b8d99; background: #1d414b; color: #cffbff; }
+    .button:where(:hover, :focus-visible):not(:disabled), select:hover { background: #23425d; }
+    .button.primary { background: #4fbec3; color: #101e29; border-color: #83d6da; }
+    .button.primary:where(:hover, :focus-visible):not(:disabled) { background: #8ae6e9; }
+    .button.wide { width: 100%; }
+    .fullscreen-toggle { margin-left: auto; white-space: nowrap; }
+    .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(278px, .53fr); align-items: start; gap: 10px; }
+    .visual-stack { display: grid; gap: 8px; min-width: 0; }
+    .card { border: 1px solid #2c4762; background: var(--panel); border-radius: 12px; overflow: hidden; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; background: var(--panel-top); }
+    .read-status { padding: 4px 8px; border-radius: 6px; border: 1px solid #426481; background: #152940; color: #d0e4f8; font-size: .86rem; white-space: nowrap; }
+    .read-status[data-kind="success"] { color: var(--pass); background: #15372f; border-color: #4e8965; }
+    .read-status[data-kind="early"], .read-status[data-kind="late"] { color: var(--fail); background: #3e2830; border-color: #966467; }
+    .stage { position: relative; width: 100%; min-height: 200px; aspect-ratio: 2.32; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 55% 10%, #305571, #172d46 50%, #0f1d31 89%); }
+    .stage canvas { position: absolute; width: 100%; height: 100%; inset: 0; display: block; }
+    .anchor { position: absolute; z-index: 1; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; padding: 3px 7px; border-radius: 5px; border: 1px solid #557690; color: #e5f5ff; background: #0f2034e8; font-size: clamp(11px, 1.28vw, 14px); }
+    .anchor::after { content: ""; position: absolute; top: 100%; left: calc(50% - 4px); border: 4px solid transparent; border-top-color: #70b6c3; }
+    #sensor-tag { left: 27%; top: 35%; }
+    #gate-tag { left: 60%; top: 27%; }
+    #pass-tag { left: 70%; top: 70%; }
+    #reject-tag { left: 84%; top: 47%; }
+    .transport { padding: 7px 11px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; border-top: 1px solid #304963; }
+    .transport .button { padding-inline: 10px; }
+    .transport .rate { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+    .transport select { min-height: 43px; padding-inline: 7px; }
+    .counts { margin-left: auto; display: flex; gap: 9px; font-size: .9rem; color: var(--muted); }
+    .counts strong { color: var(--pass); }
+    .counts #miss-count { color: var(--fail); }
+    .timeline { padding: 9px 12px 10px; }
+    .timeline .heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .timeline .heading p { font-size: .84rem; color: var(--muted); }
+    .track { height: 17px; margin: 12px 5px 0; background: #273f57; position: relative; border: 1px solid #57708a; border-radius: 4px; }
+    .track .window { position: absolute; top: 0; height: 100%; background: #ebb56676; border-inline: 2px solid var(--warm); }
+    .track .arrival { position: absolute; top: 2px; width: 2px; height: 11px; background: #ffe4b3; transform: translateX(-50%); }
+    .track .trigger { position: absolute; top: -3px; width: 3px; height: 21px; border-radius: 2px; background: #7ef6f7; transform: translateX(-50%); }
+    .track .playhead { position: absolute; top: -6px; width: 2px; height: 26px; background: white; }
+    .track .playhead::before { content: ""; position: absolute; top: -3px; left: -3px; width: 8px; height: 8px; background: white; border-radius: 50%; }
+    .scale { display: flex; justify-content: space-between; margin: 5px 3px 7px; color: var(--muted); font-size: .79rem; }
+    .time-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .time-grid div { border-top: 1px solid #38536d; padding-top: 5px; min-width: 0; }
+    .time-grid span { display: block; color: var(--muted); font-size: .8rem; line-height: 1.3; }
+    .time-grid strong { display: block; margin-top: 2px; font-size: clamp(.89rem, 1.52vw, 1.12rem); line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #arrival-time { color: var(--warm); }
+    #push-time { color: var(--cold); }
+    .stage-card { padding: 11px 13px 13px; min-width: 0; }
+    .prompt { color: var(--muted); margin: 5px 0 9px; line-height: 1.5; }
+    .choices { border: 0; margin: 0; padding: 0; }
+    .choice { display: flex; align-items: center; gap: 8px; min-height: 43px; margin-bottom: 5px; border: 1px solid #426281; border-radius: 7px; padding: 4px 8px; background: #172b41; cursor: pointer; line-height: 1.35; }
+    .choice:has(:checked) { color: #defcfd; background: #22505a; border-color: #6fc5c6; }
+    .choice input { margin: 0; width: 17px; height: 17px; flex: 0 0 auto; accent-color: #51c6cd; }
+    .settings { margin: 8px 0; border-top: 1px solid #39566f; padding-top: 6px; display: grid; gap: 5px; }
+    .setting-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 5px; }
+    .setting-title select { width: auto; }
+    .setting-title output { color: var(--cold); font-weight: 700; white-space: nowrap; }
+    .control-range { display: grid; grid-template-columns: auto minmax(42px,1fr) auto; gap: 7px; align-items: center; }
+    .control-range input { width: 100%; accent-color: #73d5db; min-height: 35px; margin: 0; }
+    .control-range .button { padding-inline: 9px; }
+    .status-text { color: #c3edf3; font-size: .89rem; margin: 8px 0; min-height: 1.3em; }
+    .preset { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .preset .button { font-size: .85rem; padding-inline: 6px; }
+    .evidence-prompt { margin: 9px 0 3px; padding-top: 8px; border-top: 1px solid #3b5874; }
+    .evidence-prompt .choice { font-size: .86rem; }
+    .table-card { margin-top: 8px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; font-size: .88rem; }
+    th, td { padding: 6px 9px; border-top: 1px solid #304a62; }
+    th { color: #d2e5f8; font-weight: 700; }
+    td { color: #e8f3fb; font-variant-numeric: tabular-nums; }
+    tbody tr[data-result="success"] .outcome { color: var(--pass); }
+    tbody tr[data-result="early"] .outcome, tbody tr[data-result="late"] .outcome { color: var(--fail); }
+    tbody tr[aria-current="true"] { background: #1e3d53; }
+    td .button { min-height: 41px; font-size: .82rem; padding-inline: 9px; }
+    .note { color: var(--muted); font-size: .87rem; }
+    .model-note { margin-top: 8px; padding: 7px 10px; }
+    .model-note summary { width: fit-content; cursor: pointer; color: #d5ebff; font-weight: 700; }
+    .model-note p { margin-top: 5px; }
+    .approval { margin-top: 9px; border: 1px solid #5c9b77; background: #17372e; padding: 8px; border-radius: 7px; color: #d5f8de; }
+    .approval .choice { margin-top: 4px; }
+    .page-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 9px 0 11px; margin-top: 8px; border-top: 1px solid #304963; font-size: .85rem; color: var(--muted); }
+    .fullscreen-mode { width: 100%; height: 100dvh; overflow: auto; overscroll-behavior: contain; background: var(--background); padding: 7px clamp(9px, 1.35vw, 22px) 10px; }
+    .fullscreen-mode .taskbar { position: sticky; top: -7px; z-index: 6; background: var(--background); padding-top: 5px; }
+    .fullscreen-mode .work { grid-template-columns: minmax(0, 1fr) minmax(275px, .46fr); }
+    .fullscreen-mode .stage { max-height: max(230px, 45dvh); }
+    .fullscreen-fallback { position: fixed; inset: 0; z-index: 30; }
+    body.has-fullscreen { overflow: hidden; }
+    @media (max-width: 780px) {
+      .work, .fullscreen-mode .work { grid-template-columns: minmax(0,1fr) minmax(228px,.68fr); }
+      .stage-card { padding-inline: 8px; }
+      .counts { margin-left: 0; }
+    }
+    @media (max-width: 610px) {
+      .shell { padding-inline: 8px; }
+      .work, .fullscreen-mode .work { grid-template-columns: minmax(0,1fr); }
+      .transport { gap: 4px; padding-inline: 6px; }
+      .transport .button, .fullscreen-toggle { padding-inline: 6px; }
+      .step { padding-inline: 7px; }
+      .stage { aspect-ratio: 1.85; }
+      .read-status { white-space: normal; }
+    }
+    @media(max-width: 375px) {
+      .time-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" alt="">交互课件案例库</a>
+      <span class="site-header-context">高职 · 智能制造与机电一体化</span>
+    </div>
+  </header>
+  <main class="shell">
+    <header class="intro">
+      <h1>分拣线为什么漏分？</h1>
+      <p>用两次对照找到漏分原因，再调延时、做复检。</p>
+    </header>
+    <section id="lesson" aria-label="分拣线实训">
+      <div class="taskbar">
+        <nav class="steps" aria-label="实训进度">
+          <button class="step" type="button" data-stage="0" aria-current="step">先预测</button>
+          <button class="step" type="button" data-stage="1" disabled>跑对照</button>
+          <button class="step" type="button" data-stage="2" disabled>调试复检</button>
+        </nav>
+        <button id="fullscreen-toggle" class="button fullscreen-toggle" type="button" aria-pressed="false">全屏演示</button>
+      </div>
+      <div class="work">
+        <div class="visual-stack">
+          <section class="card" aria-labelledby="scene-title">
+            <div class="card-header">
+              <h2 id="scene-title">光电分拣线</h2>
+              <p id="machine-status" class="read-status">待机</p>
+            </div>
+            <div class="stage" id="machine-stage">
+              <canvas id="machine-view" aria-label="分拣线。纸箱从左往右经过光电检测，推杆适时推出时纸箱进入前方分流箱，否则从右侧直行。"></canvas>
+              <canvas id="machine-flat" aria-label="分拣线俯视图"></canvas>
+              <span class="anchor" id="sensor-tag">光电门</span>
+              <span class="anchor" id="gate-tag">推杆</span>
+              <span class="anchor" id="pass-tag">分流箱</span>
+              <span class="anchor" id="reject-tag">直行箱</span>
+            </div>
+            <div id="transport" class="transport" hidden>
+              <button type="button" class="button primary" id="run">运行一件</button>
+              <button type="button" class="button" id="pause" disabled>暂停</button>
+              <button type="button" class="button" id="step" disabled>下一事件</button>
+              <label class="rate" for="playback-rate">回放
+                <select id="playback-rate">
+                  <option value=".45">慢速</option><option value="1">原速</option>
+                </select>
+              </label>
+              <div class="counts"><span>分流 <strong id="pass-count">0</strong></span><span>直行 <strong id="miss-count">0</strong></span></div>
+            </div>
+          </section>
+          <section class="card timeline" aria-labelledby="timing-title">
+            <div class="heading">
+              <h2 id="timing-title">检测起算</h2>
+              <p>橙色 到件窗　浅蓝 有效推出　白色 回放位置</p>
+            </div>
+            <div class="track" aria-hidden="true">
+              <div id="time-window" class="window" hidden></div><div id="time-arrival" class="arrival" hidden></div><div id="time-trigger" class="trigger" hidden></div><div id="playhead" class="playhead" hidden></div>
+            </div>
+            <div class="scale"><span>0 ms 检测</span><span>500</span><span>1000</span><span>1500</span><span>2000 ms</span></div>
+            <div class="time-grid">
+              <div><span>控制输出</span><strong id="command-time">—</strong></div>
+              <div><span>到达推杆位</span><strong id="arrival-time">—</strong></div>
+              <div><span>有效推出</span><strong id="push-time">—</strong></div>
+              <div><span>早晚差值</span><strong id="timing-delta">—</strong></div>
+            </div>
+          </section>
+        </div>
+        <section class="card stage-card" id="task">
+          <form id="predict" data-pane="0">
+            <h2 tabindex="-1">先判推杆早晚</h2>
+            <p class="prompt">原来输送带以 0.60 m/s 运行，控制器等待 900 ms，可以分流。如果速度调到 0.80 m/s，控制器仍等待 900 ms，会发生什么？</p>
+            <fieldset class="choices" aria-label="预测结果">
+              <label class="choice"><input type="radio" name="guess" value="success" required>仍能分流</label>
+              <label class="choice"><input type="radio" name="guess" value="early">推杆到位过早，漏分</label>
+              <label class="choice"><input type="radio" name="guess" value="late">推杆到位过晚，漏分</label>
+            </fieldset>
+            <button class="button primary wide" type="submit">记下预测，做对照</button>
+          </form>
+          <div id="compare" data-pane="1" hidden>
+            <h2 tabindex="-1">只改一次速度</h2>
+            <p class="prompt">分别加载 A、B，再各点一次「运行一件」。看纸箱和推杆谁先到位。</p>
+            <div class="preset">
+              <button class="button" type="button" id="load-a">A　原速度</button>
+              <button class="button" type="button" id="load-b">B　加速</button>
+            </div>
+            <p id="compare-status" class="status-text"></p>
+            <form id="cause" class="evidence-prompt" hidden>
+              <h3>哪一条记录能解释漏分？</h3>
+              <fieldset class="choices" aria-label="漏分依据">
+                <label class="choice"><input type="radio" name="cause" value="sensor" required>加速后光电门没有检测到纸箱</label>
+                <label class="choice"><input type="radio" name="cause" value="delay">加速后控制等待变长</label>
+                <label class="choice"><input type="radio" name="cause" value="arrival">等待相同，B 的纸箱先过了到件窗</label>
+              </fieldset>
+              <button type="submit" class="button primary wide">用记录核对</button>
+              <p id="cause-feedback" class="status-text" role="status"></p>
+              <button type="button" id="start-tuning" class="button wide" hidden>固定加速状态，调延时</button>
+            </form>
+          </div>
+          <div id="tune" data-pane="2" hidden>
+            <h2 tabindex="-1">固定带速，调延时</h2>
+            <p class="prompt">保留 B 的带速。让有效推出落在到件窗内，再用同一组参数连跑两件。</p>
+            <p id="verify-status" class="status-text"></p>
+            <form id="reflect" class="approval" hidden>
+              <h3>复检通过。换个带速再判断</h3>
+              <p class="prompt">仍用这条分拣线。如果带速降至 0.50 m/s，控制等待最接近哪个值？</p>
+              <fieldset class="choices" aria-label="迁移到新带速">
+                <label class="choice"><input type="radio" name="transfer" value="600" required>600 ms</label>
+                <label class="choice"><input type="radio" name="transfer" value="1050">1050 ms</label>
+                <label class="choice"><input type="radio" name="transfer" value="1200">1200 ms</label>
+              </fieldset>
+              <button type="submit" class="button">核对计算</button>
+              <p id="reflect-feedback" class="status-text" role="status"></p>
+            </form>
+          </div>
+          <div class="settings" id="settings" hidden>
+            <label class="setting-title" for="belt-speed">输送速度
+              <select id="belt-speed" aria-label="输送速度">
+                <option value=".40">0.40 m/s</option><option value=".60" selected>0.60 m/s</option><option value=".80">0.80 m/s</option><option value="1.00">1.00 m/s</option>
+              </select>
+            </label>
+            <div class="setting-title"><label for="delay">控制等待</label><output id="delay-value" for="delay">900 ms</output></div>
+            <div class="control-range">
+              <button type="button" class="button" id="delay-down" aria-label="减少 50 毫秒">−50</button>
+              <input type="range" id="delay" min="350" max="1500" step="10" value="900">
+              <button type="button" class="button" id="delay-up" aria-label="增加 50 毫秒">+50</button>
+            </div>
+            <p class="note">检测到推杆 0.60 m · 推杆动作 150 ms · 到件窗 ±80 ms</p>
+          </div>
+          <button id="reset" type="button" class="button" hidden>重新实训</button>
+        </section>
+      </div>
+      <section id="log" class="card table-card" aria-labelledby="log-title" hidden>
+        <div class="card-header"><h2 id="log-title">试验记录</h2><p id="trial-count" class="note"></p></div>
+        <div class="table-wrap" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">试验</th><th scope="col">带速</th><th scope="col">等待</th><th scope="col">到达</th><th scope="col">推出</th><th scope="col">早晚差值</th><th scope="col">去向</th><th scope="col">回看</th></tr></thead>
+            <tbody id="log-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <details class="card model-note">
+        <summary>模型口径</summary>
+        <p class="note">以遮住光束的时刻为 0。到达时刻 = 0.60 m ÷ 带速；有效推出时刻 = 控制等待 + 150 ms。有效推出与到达相差不超过 80 ms 时判为分流。模型按匀速、单件通过和固定动作时间计算。检测一次后，本模型会记住触发时刻。实际 PLC 接通延时的输入须保持有效，设备还需考虑扫描周期、纸箱规格、执行器反馈和安全设计。</p>
+        <p class="note"><a href="https://www.ia.omron.com/support/guide/43/introduction.html" target="_blank" rel="noopener noreferrer">对射光电原理 · 欧姆龙</a>　<a href="https://docs.tia.siemens.cloud/r/en-us/v21/lad-s7-1200-s7-1500-s7-1200-g2/timer-operations-s7-1200-s7-1500-s7-1200-g2/ton-generate-on-delay-s7-1200-s7-1500-s7-1200-g2" target="_blank" rel="noopener noreferrer">接通延时原理 · 西门子</a></p>
+      </details>
+    </section>
+    <footer class="page-foot"><span>制作者：南宁师范大学 杨上影</span></footer>
+  </main>
+  <script src="math-garden-renderer.js"></script>
+  <script src="vocational-sorting.js"></script>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

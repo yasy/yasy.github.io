@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>地球运动实验台｜四季与太阳视运动</title>
+  <link rel="stylesheet" href="site-header.css">
+  <style>
+    :root{--font:"Microsoft YaHei",sans-serif;--page:#edf2f4;--ink:#173146;--muted:#435b6d;--line:#c3d0d8;--card:#fff;--accent:#126d74;--hot:#ffd28a;--cold:#8de6e6}
+    *,*::before,*::after{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--font)}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    button:disabled{cursor:default;opacity:.59}
+    a{color:#176477;text-underline-offset:3px}
+    :where(button,input,a,summary):focus-visible{outline:3px solid #d9863f;outline-offset:2px}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(22px,3vw,32px);line-height:1.24}
+    h2{font-size:clamp(17px,2.1vw,22px);line-height:1.3}
+    h3{font-size:15px}
+    input[type="range"]{width:100%;min-height:34px;accent-color:var(--accent);margin:0}
+    .shell{max-width:1360px;margin:auto;padding:0 16px}
+    .header-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:10px 0 8px}
+    .module-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:9px}
+    .button,.module-nav a,.choice{border:1px solid #a9becb;border-radius:7px;background:#f7fafb;color:var(--ink);font-weight:700;min-height:44px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center;line-height:1.22}
+    .module-nav a{text-decoration:none;white-space:nowrap}
+    .module-nav a[aria-current="page"],.button[aria-pressed="true"]{background:#d4ecee;border-color:#76a9b0;color:#12565e}
+    .module-nav a:hover,.button:not(:disabled):hover,.choice:hover{background:#e0eff0;border-color:#7ea9b0}
+    .button.primary{background:var(--accent);border-color:var(--accent);color:white}
+    .button.primary:not(:disabled):hover{background:#14585e;color:white}
+    .compact{display:none}
+    .work{display:grid;grid-template-columns:minmax(0,1fr) minmax(286px,.44fr);gap:9px;align-items:start}
+    .stack{min-width:0;display:grid;gap:8px}
+    .card{border:1px solid var(--line);border-radius:11px;background:var(--card);min-width:0;overflow:hidden}
+    .figure{background:#14293a;border-color:#2c465c;color:#f1f7fe}
+    .figure-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#1b3548;border-bottom:1px solid #446478}
+    .figure-head p{font-size:.85em;color:#cde0ee}
+    .orbit-views{display:grid;grid-template-columns:minmax(0,.89fr) minmax(0,1.11fr);min-width:0}
+    .view{position:relative;min-width:0;height:clamp(250px,33vw,395px);isolation:isolate;overflow:hidden;background:#142a3a}
+    .orbit-views .view+.view{border-left:1px solid #456072}
+    .view canvas,.sky-view canvas{display:block;width:100%;height:100%}
+    #globe-canvas{touch-action:none;cursor:grab}
+    #globe-canvas:active{cursor:grabbing}
+    .subcap{position:absolute;left:8px;top:8px;padding:3px 6px;color:#d9e7f1;pointer-events:none;border-radius:4px;background:#122737bd;font-size:.82em;z-index:1}
+    .view-controls{position:absolute;bottom:7px;right:7px;display:flex;gap:4px}
+    .view-controls .button{background:#1b3447;color:#eff8ff;border-color:#5f8396;min-width:42px}
+    .view-controls .button:hover{background:#284a60}
+    .readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#496275;border-top:1px solid #496275}
+    .readings div{padding:7px 8px;background:#1b3548}
+    .readings span,.readings strong{display:block}
+    .readings span{color:#d0e0ed;font-size:.84em}
+    .readings strong{font-size:clamp(17px,2.3vw,23px);line-height:1.3;font-variant-numeric:tabular-nums}
+    .readings .warm strong{color:var(--hot)}
+    .readings .cold strong{color:var(--cold)}
+    .side{padding:9px 11px;display:grid;gap:7px}
+    .side .intro,.micro{color:var(--muted);font-size:.91em;line-height:1.46}
+    .fieldgroup{min-width:0;border:0;margin:0;padding:0}
+    .fieldgroup legend{font-weight:700;margin-bottom:4px;padding:0}
+    .controls{display:grid;gap:5px}
+    .buttons-2,.buttons-3,.buttons-4{display:grid;gap:5px;min-width:0}
+    .buttons-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .buttons-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .buttons-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .buttons-4 .button,.buttons-3 .button,.side .button{padding-inline:5px;white-space:normal}
+    .action-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+    .action-row .primary{flex:1}
+    .progress{min-height:1.46em;color:#205c68;font-size:.9em}
+    .checkpoint{border-top:1px solid var(--line);padding-top:6px}
+    .checkpoint .choices{display:grid;gap:4px;margin:5px 0}
+    .choice{justify-content:flex-start;gap:6px;white-space:normal;text-align:left;font-size:.86em;min-height:42px;cursor:pointer}
+    .choice:has(:checked){border-color:#76a9b0;background:#d4ecee;color:#12565e}
+    .choice input{margin:0;flex:0 0 auto;accent-color:var(--accent)}
+    .feedback{color:#235f6e;font-size:.91em;margin:4px 0 0}
+    .feedback[data-result="ok"]{color:#246141}
+    .feedback[data-result="retry"]{color:#914e2c}
+    .evidence{padding:7px 10px}
+    .evidence header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .table-scroll{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;font-size:.88em;white-space:nowrap}
+    th,td{padding:5px 4px;border-top:1px solid #e0e7ec}
+    th{color:#3a5466}
+    .note{margin-top:8px;padding:7px 10px;font-size:.87em;color:var(--muted)}
+    .note summary{cursor:pointer;color:var(--ink);font-weight:700}
+    .note p{margin-top:5px}
+    .page-foot{margin:8px 0 0;padding:7px 0 10px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;color:var(--muted);font-size:.84em}
+    .sky-view{position:relative;height:clamp(255px,32vw,384px);background:#1d3c56;overflow:hidden}
+    .sky-time{display:grid;gap:5px;padding:6px 9px;background:#1b3548;border-top:1px solid #496275}
+    .time-line{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+    .time-line output{font-weight:700;color:var(--hot);font-variant-numeric:tabular-nums}
+    .time-line input{accent-color:#ffce7c}
+    .sky-time .button{min-height:42px;color:#f7fbff;background:#2c485d;border-color:#638298}
+    .sky-time .button:hover{background:#3b607a}
+    .day-band{height:10px;border:1px solid #57748b;border-radius:4px;background:#142a3e;position:relative}
+    .day-band .lit{position:absolute;inset-block:0;background:#d3944f}
+    .day-band .position{position:absolute;top:-4px;width:2px;height:16px;background:white}
+    .sky-readings{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .sky-readings strong{font-size:clamp(15px,1.8vw,21px)}
+    .manual-latitude label{display:flex;justify-content:space-between;gap:6px}
+    .fullscreen-mode{width:100%;height:100dvh;max-width:none;overflow:auto;overscroll-behavior:contain;background:var(--page);padding:4px 12px 8px}
+    .fullscreen-fallback{position:fixed;inset:0;z-index:30}
+    body.has-geography-fullscreen{overflow:hidden}
+    .fullscreen-mode .top{position:sticky;top:-4px;background:var(--page);z-index:5;border-bottom:1px solid var(--line);margin-bottom:7px}
+    .fullscreen-mode .header-row{padding:4px 0}
+    .fullscreen-mode .module-nav{margin-bottom:4px}
+    .fullscreen-mode .work{grid-template-columns:minmax(0,1fr) minmax(280px,.40fr)}
+    .fullscreen-mode .view,.fullscreen-mode .sky-view{height:clamp(235px,51dvh,505px)}
+    @media(max-width:825px){
+      .shell{padding-inline:8px}
+      .work,.fullscreen-mode .work{grid-template-columns:minmax(0,1fr) minmax(220px,.55fr)}
+      .side{padding-inline:7px}
+      .orbit-views .view{height:clamp(205px,30vw,300px)}
+      .wide-caption{display:none}
+      .compact{display:inline}
+      .buttons-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(max-width:680px){
+      .orbit-views{grid-template-columns:1fr}
+      .orbit-views .view+.view{border-left:0;border-top:1px solid #456072}
+    }
+    @media(max-width:585px){
+      .work,.fullscreen-mode .work{grid-template-columns:minmax(0,1fr)}
+      .module-nav a,.button{padding-inline:6px}
+      .header-row{align-items:center}
+      .header-row .button{flex:0 0 auto}
+      .time-line{gap:4px}
+      .view-controls .button{min-width:40px}
+      .sky-time .action-row .button{min-width:43px}
+      .readings div{padding-inline:4px}
+      .sky-readings strong{font-size:15px}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" alt="">交互课件案例库</a>
+      <span class="site-header-context">高中地理 · 地球运动</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="lesson" aria-label="地球运动实验台">
+      <div class="top">
+        <div class="header-row">
+          <h1 id="question">地轴不倾斜，南北昼长还会交换吗？</h1>
+          <button id="full" type="button" class="button" aria-pressed="false">全屏演示</button>
+        </div>
+        <nav class="module-nav" aria-label="地球运动实验模块">
+          <a id="axis-button" href="#axis" aria-current="page">地轴与四季</a>
+          <a id="sky-button" href="#sky">地面看太阳</a>
+          <a href="geography-daylight.html">两城昼长</a>
+        </nav>
+      </div>
+      <section id="axis-module" class="work" aria-label="地轴与四季">
+        <div class="stack">
+          <section class="card figure">
+            <div class="figure-head"><h2>地轴与太阳光</h2><p>太阳与地球的大小、间距为示意</p></div>
+            <div class="orbit-views">
+              <div class="view">
+                <span class="subcap">公转轨道示意</span>
+                <canvas id="orbit-canvas" role="img" aria-label="公转轨道上四个时点，地轴始终平行，太阳位于中央。"></canvas>
+              </div>
+              <div class="view">
+                <span class="subcap"><span class="wide-caption">光照地球 · 拖动换视角</span><span class="compact">光照地球</span></span>
+                <canvas id="globe-canvas" role="img" tabindex="0" aria-label="光照地球。拖动换视角，方向键旋转，Home 复位。"></canvas>
+                <div class="view-controls" aria-label="地球视角">
+                  <button class="button" type="button" data-rotate="-1" aria-label="向左旋转球体">↶</button>
+                  <button class="button" type="button" data-rotate="1" aria-label="向右旋转球体">↷</button>
+                  <button class="button" id="reset-view" type="button">复位视角</button>
+                </div>
+              </div>
+            </div>
+            <div class="readings" aria-label="选定时点的昼长">
+              <div class="warm"><span>太阳直射纬度</span><strong id="declination">23.44°N</strong></div>
+              <div class="cold"><span>40°N 白昼</span><strong id="north-day">14 小时 51 分</strong></div>
+              <div><span>40°S 白昼</span><strong id="south-day">9 小时 09 分</strong></div>
+            </div>
+          </section>
+          <section class="card evidence" aria-labelledby="axis-evidence-title">
+            <header><h2 id="axis-evidence-title">四组对照记录</h2><span class="micro" id="axis-count">0 / 4</span></header>
+            <div class="table-scroll" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">地轴倾角</th><th scope="col">节气</th><th scope="col">直射纬度</th><th scope="col">40°N</th><th scope="col">40°S</th></tr></thead>
+                <tbody id="axis-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <section class="card side" aria-labelledby="axis-task">
+          <h2 id="axis-task">控制倾角，比两个至日</h2>
+          <p class="intro">先预测地轴倾角取 0° 时，六月和十二月的昼长关系会怎样。用两种倾角分别记录两个至日，再比较结果。</p>
+          <fieldset class="fieldgroup"><legend>地轴与轨道面垂线夹角</legend>
+            <div class="buttons-2">
+              <button class="button" type="button" data-tilt="23.44" aria-pressed="true">23.44° 现实</button>
+              <button class="button" type="button" data-tilt="0" aria-pressed="false">0° 假设</button>
+            </div>
+          </fieldset>
+          <fieldset class="fieldgroup"><legend>公转位置</legend>
+            <div class="buttons-2">
+              <button class="button" type="button" data-orbit="spring" aria-pressed="false">三月分点</button>
+              <button class="button" type="button" data-orbit="summer" aria-pressed="true">六月至日</button>
+              <button class="button" type="button" data-orbit="autumn" aria-pressed="false">九月分点</button>
+              <button class="button" type="button" data-orbit="winter" aria-pressed="false">十二月至日</button>
+            </div>
+          </fieldset>
+          <div class="action-row">
+            <button class="button primary" id="axis-record" type="button">记录这一组</button>
+            <button class="button" id="axis-clear" type="button">清空记录</button>
+          </div>
+          <p class="progress" id="axis-message" role="status"></p>
+          <form class="checkpoint" id="axis-check" hidden>
+            <h3>为什么两个至日的昼长关系交换了？</h3>
+            <fieldset class="fieldgroup choices" aria-label="昼长关系交换的原因">
+              <label class="choice"><input type="radio" name="axis-answer" value="distance" required>六月离太阳更近</label>
+              <label class="choice"><input type="radio" name="axis-answer" value="rotation">地球自转变快</label>
+              <label class="choice"><input type="radio" name="axis-answer" value="tilt">地轴指向近似不变，公转改变哪一半球朝向太阳</label>
+            </fieldset>
+            <button class="button" type="submit">检查解释</button>
+            <p class="feedback" id="axis-feedback" role="status"></p>
+          </form>
+        </section>
+      </section>
+      <section id="sky-module" class="work" aria-label="地面看太阳" hidden>
+        <div class="stack">
+          <section class="card figure">
+            <div class="figure-head"><h2>当地天空</h2><p id="sky-meta">南宁 · 六月至日</p></div>
+            <div class="sky-view">
+              <span class="subcap" id="sky-legend">黄线表示日出至日落的视运动</span>
+              <canvas id="sky-canvas" role="img" aria-label="地面视角的半球形天空和太阳视运动轨迹"></canvas>
+            </div>
+            <div class="sky-time">
+              <div class="time-line">
+                <label for="local-time">地方太阳时</label>
+                <input id="local-time" type="range" min="0" max="1440" value="720" step="15">
+                <output id="clock-label" for="local-time">12:00</output>
+              </div>
+              <div class="day-band" aria-hidden="true"><span class="lit" id="day-lit"></span><span class="position" id="day-marker"></span></div>
+              <div class="action-row">
+                <button type="button" id="play-day" class="button">播放一日</button>
+                <button type="button" class="button" data-sky-time="360">06:00</button>
+                <button type="button" class="button" data-sky-time="720">12:00</button>
+                <button type="button" class="button" data-sky-time="1080">18:00</button>
+                <span id="sunrise-set" class="micro" style="color:#d9e8f6"></span>
+              </div>
+            </div>
+            <div class="readings sky-readings" aria-label="太阳高度、方位及当天昼长">
+              <div class="warm"><span>此刻高度</span><strong id="cur-alt">—</strong></div>
+              <div><span>此刻方位</span><strong id="cur-az">—</strong></div>
+              <div class="cold"><span>正午高度</span><strong id="noon-alt">—</strong></div>
+              <div><span>白昼时长</span><strong id="sky-daylength">—</strong></div>
+            </div>
+          </section>
+          <section class="card evidence" aria-labelledby="sky-evidence-title">
+            <header><h2 id="sky-evidence-title">同纬度的两条日轨迹</h2><span id="sky-count" class="micro"></span></header>
+            <div class="table-scroll" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">纬度</th><th scope="col">节气</th><th scope="col">正午高度</th><th scope="col">白昼</th></tr></thead>
+                <tbody id="sky-rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <section class="card side" aria-labelledby="sky-task">
+          <h2 id="sky-task">同一地点，换日子看太阳</h2>
+          <p class="intro">先看南宁，拖动时间看太阳从哪里升起、正午到哪里。再换节气，记录两次至日的正午高度与昼长。</p>
+          <fieldset class="fieldgroup"><legend>观测纬度</legend>
+            <div class="buttons-2">
+              <button class="button" type="button" data-latitude="22.8" aria-pressed="true">南宁 22.8°N</button>
+              <button class="button" type="button" data-latitude="53" aria-pressed="false">漠河 53°N</button>
+              <button class="button" type="button" data-latitude="-34" aria-pressed="false">34°S</button>
+              <button class="button" type="button" data-latitude="0" aria-pressed="false">赤道</button>
+            </div>
+          </fieldset>
+          <fieldset class="fieldgroup"><legend>节气</legend>
+            <div class="buttons-3">
+              <button class="button" type="button" data-sky-season="spring" aria-pressed="false">分点</button>
+              <button class="button" type="button" data-sky-season="summer" aria-pressed="true">六月至日</button>
+              <button class="button" type="button" data-sky-season="winter" aria-pressed="false">十二月至日</button>
+            </div>
+          </fieldset>
+          <div class="action-row">
+            <button class="button primary" id="sky-record" type="button">记录日轨迹</button>
+            <button class="button" id="sky-clear" type="button">清空记录</button>
+          </div>
+          <p class="progress" id="sky-message" role="status"></p>
+          <form class="checkpoint" id="sky-check" hidden>
+            <h3>用哪两处读数比较两条日轨迹？</h3>
+            <fieldset class="fieldgroup choices" aria-label="比较日轨迹的证据">
+              <label class="choice"><input type="radio" name="sky-answer" value="alt" required>只比正午高度</label>
+              <label class="choice"><input type="radio" name="sky-answer" value="time">只比地方太阳时 12:00</label>
+              <label class="choice"><input type="radio" name="sky-answer" value="both">比正午高度，再比太阳在地平线上方的时长</label>
+            </fieldset>
+            <button class="button" type="submit">检查解释</button>
+            <p class="feedback" id="sky-feedback" role="status"></p>
+          </form>
+        </section>
+      </section>
+      <details class="card note">
+        <summary>模型口径与资料来源</summary>
+        <p>取圆轨道、地轴朝向固定、平行太阳光。节气按分点赤纬 0°、两至日赤纬等于正负倾角计算。日出与日落以太阳中心高度 0° 为界，采用地方太阳时，略去地形、大气折射、太阳视半径与均时差。</p>
+        <p><a href="https://science.nasa.gov/earth/facts/" target="_blank" rel="noopener">NASA 地球与四季</a> · <a href="https://science.nasa.gov/resource/earth-with-clouds-3d-model/" target="_blank" rel="noopener">地球影像 NASA VTAD</a> · <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF" target="_blank" rel="noopener">NOAA 太阳位置计算</a></p>
+      </details>
+    </section>
+    <footer class="page-foot"><span>制作者：南宁师范大学 杨上影</span></footer>
+  </main>
+  <script src="planet-textures.js"></script>
+  <script src="geography-motion.js"></script>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

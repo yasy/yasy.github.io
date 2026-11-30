@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>心情小剧场｜交互课件案例库</title>
+  <link rel="stylesheet" href="site-header.css">
+  <link rel="stylesheet" href="kids-practice.css">
+  <script defer src="kids-scenes.js"></script>
+  <script defer src="kids-practice.js"></script>
+</head>
+<body class="emotion-class" data-kids-lesson="emotions">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">幼儿园 · 情绪</span>
+    </div>
+  </header>
+  <main id="kids-lab" class="kids-lab">
+    <header class="kids-heading">
+      <h1>心情小剧场</h1>
+      <button type="button" id="kids-full" aria-pressed="false">全屏演示</button>
+    </header>
+    <nav id="kids-stories" class="kids-stories" aria-label="选择故事"></nav>
+    <div class="kids-workspace">
+      <figure class="kids-picture">
+        <canvas data-scene width="900" height="500" role="img"></canvas>
+        <button type="button" id="kids-replay" class="light-button">重看故事</button>
+      </figure>
+      <section class="kids-task" id="kids-task" aria-label="和老师一起做">
+        <noscript>请启用 JavaScript，再打开课件。</noscript>
+      </section>
+    </div>
+    <details class="kids-notes">
+      <summary>教师提示</summary>
+      <p>先请孩子描述看到的表情和动作，再邀请他们说「我可能会……因为……」。同一件事可以有不同感受，表情只给我们线索。可以用「你现在感觉怎么样？」向同伴确认。请让孩子练习用话表达、邀请同伴或请成人帮忙。</p>
+    </details>
+    <footer class="kids-footer">
+      <span>制作者：南宁师范大学 杨上影</span>
+      <a href="https://www.moe.gov.cn/jyb_xwfb/xw_zt/moe_357/jyzt_2015nztzl/xueqianjiaoyu/yaowen/202104/W020210820338905908083.pdf" target="_blank" rel="noopener">教育部《3～6岁儿童学习与发展指南》</a>
+    </footer>
+  </main>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

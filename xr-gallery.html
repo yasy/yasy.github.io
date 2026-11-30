@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>展馆动线与视线验证｜交互课件案例库</title>
+  <link rel="stylesheet" href="site-header.css">
+  <link rel="stylesheet" href="xr-workbench.css">
+  <script defer src="math-garden-renderer.js"></script>
+  <script defer src="xr-session.js"></script>
+  <script defer src="xr-gallery-lesson.js"></script>
+  <script defer src="xr-workbench.js"></script>
+</head>
+<body data-lab="gallery">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">本科 · 环境设计</span>
+    </div>
+  </header>
+  <main id="xr-lab" class="lab">
+    <header class="lab-top">
+      <div class="lab-heading"><p id="course-context">本科 · 环境设计</p><h1>展馆动线与视线验证</h1></div>
+      <div class="lab-controls">
+        <button id="enter-vr" type="button" disabled>进入 VR</button>
+        <button id="enter-ar" type="button" disabled>进入 AR</button>
+        <button id="lab-fullscreen" type="button" aria-pressed="false">全屏演示</button>
+      </div>
+    </header>
+    <div class="lab-grid" id="lab-workspace">
+      <section class="lab-scene" aria-label="可操作的三维场景">
+        <div class="viewport" id="viewport">
+          <canvas id="lab-canvas" tabindex="0" aria-label="三维场景。拖动旋转，滚轮或双指缩放，方向键转动视角。"></canvas>
+          <div id="scene-markers"></div>
+          <p class="scene-hint" id="scene-hint">拖动旋转 · 滚轮或双指缩放</p>
+          <p class="fallback-banner" id="scene-fallback" hidden>当前设备显示静态总览，仍可完成右侧练习。</p>
+        </div>
+        <nav class="view-bar" id="lab-views" aria-label="视角"></nav>
+      </section>
+      <section class="task-panel" aria-labelledby="task-heading">
+        <ol id="lab-progress" aria-label="实训进度"></ol>
+        <div class="task-body">
+          <h2 id="task-heading">正在载入任务</h2>
+          <p id="task-prompt"></p>
+          <p id="task-feedback" role="status"></p>
+          <dl id="lab-metrics" class="lab-metrics"></dl>
+          <div id="lab-actions" class="lab-actions" role="group" aria-label="实训操作"></div>
+          <details id="lab-log" hidden><summary>查看本次操作记录</summary><ol id="lab-log-list"></ol></details>
+        </div>
+        <div class="panel-foot"><button id="lab-reset" type="button">重新实训</button><button id="lab-report" type="button" hidden>下载实训记录</button></div>
+      </section>
+    </div>
+    <footer class="lab-foot">
+      <span id="xr-status" role="status">正在检查此设备的 VR 和 AR 支持</span>
+      <span>制作者：南宁师范大学 杨上影</span>
+    </footer>
+  </main>
+  <div id="xr-overlay" hidden>
+    <p id="xr-overlay-status" role="status"></p>
+    <button id="exit-xr" type="button">退出 XR</button>
+  </div>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>

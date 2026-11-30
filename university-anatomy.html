@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>胸腹器官三维实验室｜交互课件案例库</title>
+  <link rel="stylesheet" href="site-header.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.55 "Microsoft YaHei", sans-serif;
+      --page: #101322;
+      --panel: #171d30;
+      --surface: #202842;
+      --edge: #364263;
+      --ink: #eff5ff;
+      --muted: #b9c7df;
+      --accent: #9febdb;
+      --heart: #e87e86;
+      --lung: #ce9db1;
+      --liver: #cb8971;
+      --spleen: #c784a7;
+      --kidney: #b7a0d2;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: var(--page); }
+    button, select { font-family: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    a { color: #a8e1e4; text-underline-offset: .22em; }
+    :focus-visible { outline: 3px solid #acf4e3; outline-offset: 3px; }
+    p, h1, h2, h3, figure, fieldset { margin: 0; }
+    h1, h2, h3 { line-height: 1.23; }
+    .site-header { color: var(--ink); background: #141b2b; border-color: #34405b; }
+    .site-header .site-brand, .site-header .site-header-context { color: #e7eefc; }
+    .site-header .site-brand:hover { color: var(--accent); }
+    .shell { width: min(1340px, calc(100% - 36px)); margin-inline: auto; }
+    .workbench { width: 100%; background: var(--page); }
+    .intro {
+      display: flex; align-items: center; justify-content: space-between; gap: .5rem 1.15rem;
+      padding-top: clamp(.65rem, 2.4vw, 1.45rem); padding-bottom: .66rem;
+    }
+    h1 { font-size: clamp(1.55rem, 3.6vw, 3.15rem); letter-spacing: -.035em; }
+    .intro p { color: var(--muted); font-size: .92rem; margin-top: .24rem; }
+    .tabs { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin-bottom: .65rem; }
+    .control {
+      min-height: 44px; max-width: 100%; padding: .36rem .72rem;
+      color: var(--ink); background: #222c46; border: 1px solid var(--edge); border-radius: .58rem;
+      font-size: .86rem; font-weight: 700; white-space: nowrap;
+    }
+    .control:hover { background: #303d5f; }
+    .control[aria-pressed="true"], .control[aria-current="page"] {
+      background: #245452; border-color: #679c98; color: #e7fff7;
+    }
+    .control.primary { color: #13332f; background: #a1ecd9; border-color: #a1ecd9; }
+    .control.primary:hover { background: #b6f4e4; }
+    .control:disabled { cursor: default; opacity: .48; }
+    #fullscreen { flex: 0 0 auto; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(255px, 31vw, 365px); align-items: start; gap: .76rem; }
+    .card { overflow: hidden; min-width: 0; background: var(--panel); border: 1px solid var(--edge); border-radius: .88rem; }
+    .scene-top, .scene-bottom { display: flex; align-items: center; justify-content: space-between; gap: .4rem .7rem; flex-wrap: wrap; padding: .65rem .8rem; }
+    .scene-top h2 { font-size: clamp(1rem, 2vw, 1.27rem); }
+    .view-status { color: #c8e2ff; font-size: .8rem; padding: .16rem .42rem; background: #263450; border-radius: .35rem; }
+    .scene {
+      --key-color: #75e6df;
+      position: relative; isolation: isolate; overflow: hidden; min-height: clamp(390px, 59vh, 650px);
+      border-block: 1px solid #323e5d;
+      background: radial-gradient(ellipse at 51% 36%, #233953a6, transparent 64%),
+        radial-gradient(ellipse at 24% 88%, #45275080, transparent 56%), #0a0e1b;
+    }
+    .scene::after {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .19;
+      background: linear-gradient(#5775ac49 1px, transparent 1px), linear-gradient(90deg, #5775ac49 1px, transparent 1px);
+      background-size: 42px 42px; mask-image: radial-gradient(ellipse at 53% 54%, black, transparent 79%);
+    }
+    #anatomy-canvas, .snapshot-view { position: absolute; inset: 0; height: 100%; width: 100%; display: block; }
+    #anatomy-canvas { touch-action: none; cursor: grab; }
+    #anatomy-canvas:active { cursor: grabbing; }
+    #anatomy-canvas:focus-visible { outline-offset: -5px; }
+    .snapshot-view { object-fit: contain; }
+    .axis-note { position: absolute; left: .68rem; bottom: .51rem; z-index: 1; padding: .1rem .28rem; color: #daebff; background: #111b2cdd; font-size: .74rem; pointer-events: none; }
+    .projection {
+      position: absolute; left: var(--x); top: var(--y); z-index: 3; transform: translate(-50%, calc(-100% - 8px));
+      max-width: calc(100% - 1rem); padding: .18rem .45rem; color: #fff; background: #1a243be8; border: 1px solid var(--key-color);
+      border-radius: .4rem; font-size: .87rem; font-weight: 700; white-space: nowrap; pointer-events: none;
+    }
+    .projection::after {
+      content: ""; position: absolute; left: calc(50% - 2px); bottom: -6px; width: 4px; height: 5px; background: var(--key-color);
+    }
+    .view-controls, .scale-controls, .actions, .layers { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+    .scene-bottom .control { padding-inline: .55rem; }
+    .panel { padding: .86rem; }
+    .panel h2 { font-size: 1.18rem; }
+    .panel h3 { font-size: 1.02rem; }
+    .guidance { margin: .35rem 0 .66rem; font-size: .87rem; color: var(--muted); }
+    .layers { margin-bottom: .55rem; }
+    .layers .control { flex: 1 1 auto; padding-inline: .36rem; }
+    .organs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .34rem; }
+    .organ, .relation {
+      display: flex; align-items: center; gap: .42rem; width: 100%; min-height: 46px; min-width: 0;
+      padding: .3rem .52rem; color: var(--ink); border: 1px solid #3b4666; border-radius: .58rem;
+      background: var(--surface); font-size: .9rem; font-weight: 700; text-align: left;
+    }
+    .organ:hover, .relation:hover { background: #303d5e; }
+    .organ[aria-pressed="true"] { border-color: var(--organ-color); background: #354059; }
+    .relation[aria-pressed="true"] { border-color: #81c9bf; background: #244a50; }
+    .dot { flex: 0 0 .61rem; height: .61rem; border-radius: 50%; background: var(--organ-color); }
+    .heart { --organ-color: var(--heart); } .lung { --organ-color: var(--lung); }
+    .liver { --organ-color: var(--liver); } .spleen { --organ-color: var(--spleen); } .kidney { --organ-color: var(--kidney); }
+    .relations { display: grid; gap: .33rem; }
+    .detail { margin-top: .72rem; padding: .62rem .68rem; border-radius: .54rem; border: 1px solid #3e4b6b; border-left: 3px solid var(--detail-color, #7fd8c4); background: #202b44; }
+    .detail h3 { color: var(--ink); }
+    .detail p { color: #d2def2; margin-top: .24rem; font-size: .88rem; }
+    .detail .actions { margin-top: .54rem; }
+    .quiz-list { padding: 0; border: 0; min-width: 0; display: grid; gap: .35rem; margin: .64rem 0; }
+    .option { display: flex; align-items: center; min-height: 44px; gap: .48rem; padding: .32rem .56rem; background: var(--surface); border: 1px solid var(--edge); border-radius: .5rem; cursor: pointer; font-size: .89rem; }
+    .option:has(input:checked) { border-color: #85c9c3; background: #2a4b56; }
+    .option input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+    .result { color: #ffe2ae; font-size: .88rem; margin-top: .53rem; }
+    .result.correct { color: #b3f0dd; }
+    .quiz-progress { color: var(--accent); margin-bottom: .36rem; font-size: .81rem; font-weight: 700; }
+    .page-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem .9rem; padding: .8rem 0 1rem; color: var(--muted); font-size: .8rem; }
+    .page-foot .sources { display: flex; flex-wrap: wrap; gap: .28rem .7rem; }
+    .fullscreen-mode { width: 100%; max-width: none; min-height: 100dvh; height: 100dvh; padding: .45rem clamp(.55rem, 1.5vw, 1.4rem) .85rem; overflow: auto; }
+    .fullscreen-mode .intro { padding: .18rem 0 .48rem; }
+    .fullscreen-mode .intro p { display: none; }
+    .fullscreen-mode h1 { font-size: clamp(1.28rem, 2.1vw, 2.18rem); }
+    .fullscreen-mode .scene { min-height: clamp(350px, 61.8vh, 730px); }
+    .fullscreen-fallback { position: fixed; inset: 0; z-index: 20; }
+    body.fullscreen-open { overflow: hidden; }
+    @media (max-width: 730px) {
+      .shell { width: calc(100% - 20px); }
+      .layout { grid-template-columns: 1fr; gap: .55rem; }
+      .intro { align-items: flex-start; }
+      .intro p { font-size: .81rem; }
+      .scene, .fullscreen-mode .scene { min-height: clamp(285px, 51vh, 450px); }
+      .scene-top, .scene-bottom, .panel { padding: .52rem .62rem; }
+    }
+    @media (max-width: 390px) {
+      .intro h1 { max-width: 10em; }
+      .intro p { display: none; }
+      .control { padding-inline: .52rem; }
+      .scene-bottom { gap: .36rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="index.html"><img src="site-logo.svg" width="24" height="24" alt="">交互课件案例库</a>
+      <span class="site-header-context">本科医学 · 系统解剖学</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="workbench" id="anatomy-workbench" aria-label="胸腹器官三维课件">
+      <header class="intro">
+        <div><h1>胸腹器官三维实验室</h1><p>旋转、分层，在成年男性参考模型中找出心肺、肝脾和双肾的空间关系。</p></div>
+        <button class="control" type="button" id="fullscreen">全屏演示</button>
+      </header>
+      <nav class="tabs" aria-label="实验章节">
+        <button type="button" class="control" data-chapter="atlas" aria-current="page">器官总览</button>
+        <button type="button" class="control" data-chapter="relations">邻接关系</button>
+        <button type="button" class="control" data-chapter="quiz">定位测验</button>
+      </nav>
+      <div class="layout">
+        <figure class="card">
+          <figcaption class="scene-top"><h2 id="scene-heading">胸腹器官全景</h2><span id="view-status" class="view-status">正面</span></figcaption>
+          <div class="scene" id="scene">
+            <img class="snapshot-view" id="static-view" src="anatomy-assets/front.webp" alt="胸腹器官的正面视图" hidden>
+            <canvas id="anatomy-canvas" tabindex="0" aria-label="可旋转和点选的胸腹器官三维模型" aria-describedby="canvas-tip"></canvas>
+            <span id="model-label" class="projection" hidden></span>
+            <p class="axis-note" id="axis-note">正面：人体右侧在画面左侧</p>
+          </div>
+          <div class="scene-bottom">
+            <div class="view-controls" aria-label="解剖视角">
+              <button class="control" type="button" data-view="anterior" aria-pressed="true">正面</button>
+              <button class="control" type="button" data-view="posterior" aria-pressed="false">背面</button>
+              <button class="control" type="button" data-view="left" aria-pressed="false">人体左侧</button>
+              <button class="control" type="button" data-view="right" aria-pressed="false">人体右侧</button>
+            </div>
+            <div class="scale-controls" aria-label="模型工具">
+              <button class="control" type="button" id="spine-guide" aria-pressed="false" hidden>胸腰椎参照</button>
+              <button class="control" type="button" id="zoom-out" aria-label="缩小模型">−</button>
+              <button class="control" type="button" id="zoom-in" aria-label="放大模型">＋</button>
+              <button class="control" type="button" id="reset-view">复位视角</button>
+            </div>
+          </div>
+          <p id="canvas-tip" class="guidance" style="padding:0 .8rem .48rem;margin:0">拖动旋转，双指缩放，也可聚焦画面后用方向键。器官为教学配色。</p>
+        </figure>
+        <section id="panel-atlas" class="card panel" aria-labelledby="atlas-title">
+          <h2 id="atlas-title">分层看器官</h2>
+          <p class="guidance">先选一组，再点画面或下方名称。可单独查看一个器官。</p>
+          <div class="layers" aria-label="器官分层">
+            <button class="control" type="button" data-layer="all" aria-pressed="true">全部</button>
+            <button class="control" type="button" data-layer="chest" aria-pressed="false">心肺</button>
+            <button class="control" type="button" data-layer="upper" aria-pressed="false">肝脾</button>
+            <button class="control" type="button" data-layer="kidneys" aria-pressed="false">双肾</button>
+          </div>
+          <div class="organs" id="organs" aria-label="点选器官"></div>
+          <div class="detail" id="organ-detail" hidden>
+            <h3 id="organ-name"></h3>
+            <p id="organ-description"></p>
+            <div class="actions">
+              <button type="button" id="isolate" class="control" aria-pressed="false">仅看此器官</button>
+              <button type="button" id="fade-neighbors" class="control" aria-pressed="false">淡化周围</button>
+              <button type="button" id="clear-selection" class="control">取消选中</button>
+            </div>
+          </div>
+        </section>
+        <section id="panel-relations" class="card panel" aria-labelledby="relations-title" hidden>
+          <h2 id="relations-title">换视角看相邻关系</h2>
+          <p class="guidance">选择一组关系，按提示换视角，找能支持判断的画面。</p>
+          <div class="relations" id="relations"></div>
+          <div class="detail">
+            <h3 id="relation-question"></h3>
+            <p id="relation-hint"></p>
+            <div class="actions"><button class="control primary" type="button" id="reveal-relation">核对我的判断</button></div>
+            <p class="result" id="relation-answer" role="status" hidden></p>
+          </div>
+        </section>
+        <section id="panel-quiz" class="card panel" aria-labelledby="quiz-title" hidden>
+          <p class="quiz-progress" id="quiz-progress"></p>
+          <h2 id="quiz-title">定位测验</h2>
+          <p class="guidance" id="quiz-prompt"></p>
+          <form id="quiz-form">
+            <fieldset class="quiz-list" id="quiz-choices" aria-label="定位选项"></fieldset>
+            <div class="actions">
+              <button class="control primary" id="quiz-check" type="submit" disabled>核对</button>
+              <button class="control" id="quiz-next" type="button" hidden>下一题</button>
+              <button class="control" id="quiz-restart" type="button" hidden>重做测验</button>
+            </div>
+            <p class="result" id="quiz-feedback" role="status" hidden></p>
+          </form>
+        </section>
+      </div>
+    </section>
+    <footer class="page-foot">
+      <span>制作者：南宁师范大学 杨上影</span>
+      <span class="sources"><a id="model-sources" href="anatomy-assets/hra-sources.md">HuBMAP HRA 模型 · CC BY 4.0</a><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/1-6-anatomical-terminology" target="_blank" rel="noopener">OpenStax 解剖方位</a></span>
+    </footer>
+  </main>
+  <script src="math-garden-renderer.js" defer></script>
+  <script src="anatomy-assets/hra-meshes.js" defer></script>
+  <script src="anatomy-renderer.js" defer></script>
+  <script src="anatomy-lesson.js" defer></script>
+  <script defer src="site-usage.js"></script>
+</body>
+</html>
